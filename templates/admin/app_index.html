@@ -1,0 +1,79 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ app_list.0.name }} | {% trans "Utawala wa Moduli" %} | KobaFlow{% endblock %}
+
+{% block body_back_button %}
+<button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/admin/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-arrow-left"></i>
+</button>
+{% endblock %}
+
+{% block content_title %}
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <h2 class="fw-bold text-white mb-0" style="font-family: 'Outfit', sans-serif; font-size: 24px;">
+            <i class="fa-solid fa-folder-tree text-info me-2"></i>{{ app_list.0.name }}
+        </h2>
+        <span class="badge rounded-pill bg-dark border border-secondary text-secondary" style="font-size: 11px; padding: 4px 10px;">
+            Moduli ya Hifadhidata
+        </span>
+    </div>
+{% endblock %}
+
+{% block content_subtitle %}
+    <p class="text-secondary small mb-0 mt-1">
+        Orodha ya Majedwali na Miundo ya Data iliyopo chini ya moduli ya {{ app_list.0.name }}
+    </p>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <div class="glass-card p-4 mb-4">
+        {% if app_list %}
+            {% for app in app_list %}
+                <div class="row g-3">
+                    {% for model in app.models %}
+                        <div class="col-12 col-md-6 col-lg-4">
+                            <div class="p-3.5 rounded-3 h-100 d-flex flex-column justify-content-between" style="background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255, 255, 255, 0.08); transition: all 0.25s;">
+                                <div class="mb-3">
+                                    <div class="d-flex align-items-center justify-content-between mb-2">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="fa-solid fa-table-list text-info"></i>
+                                            <a href="{{ model.admin_url }}" class="text-white fw-bold text-decoration-none" style="font-size: 15px;">
+                                                {{ model.name }}
+                                            </a>
+                                        </div>
+                                        <span class="badge bg-dark border border-secondary text-secondary" style="font-size: 10px;">
+                                            {{ model.object_name }}
+                                        </span>
+                                    </div>
+                                    <div class="text-secondary" style="font-size: 12.5px; line-height: 1.45;">
+                                        Jedwali la kumbukumbu na maelezo rasmi ya {{ model.name }}.
+                                    </div>
+                                </div>
+
+                                <div class="d-flex align-items-center gap-2 pt-2 border-top border-secondary border-opacity-25">
+                                    {% if model.admin_url %}
+                                        <a href="{{ model.admin_url }}" class="btn btn-sm btn-glass flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1.5 py-1.5" style="font-size: 12px; font-weight: 600;">
+                                            <i class="fa-solid fa-list-check text-info"></i>
+                                            <span>Tazama Data</span>
+                                        </a>
+                                    {% endif %}
+                                    {% if model.add_url and model.perms.add %}
+                                        <a href="{{ model.add_url }}" class="btn btn-sm btn-glass text-success d-inline-flex align-items-center justify-content-center gap-1 py-1.5 px-3" style="font-size: 12px; font-weight: 700; border-color: rgba(16, 185, 129, 0.3);" title="Ongeza rekodi mpya ya {{ model.name }}">
+                                            <i class="fa-solid fa-plus"></i>
+                                            <span>Ongeza</span>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p class="text-secondary">Hakuna majedwali yaliyopatikana.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

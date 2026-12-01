@@ -1,0 +1,1145 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create an Account | KobaFlow - VICOBA & SACCOS System</title>
+    <!-- KobaFlow Modern Fintech Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="alternate icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    <link rel="alternate icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/favicon.svg' %}">
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- KobaFlow Bilingual Translation Engine -->
+    <script src="{% static 'js/koba_i18n.js' %}"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #060a17;
+            --bg-card: rgba(15, 23, 42, 0.75);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --glow-cyan: #38bdf8;
+            --glow-indigo: #6366f1;
+            --text-primary: #ffffff;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --input-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* ==================== ULTRA-MODERN FINTECH SCROLLBAR ==================== */
+        html {
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.4) rgba(6, 10, 23, 0.7);
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(6, 10, 23, 0.6);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.35), rgba(99, 102, 241, 0.35));
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #38bdf8, #6366f1);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
+        }
+
+        ::-webkit-scrollbar-thumb:active {
+            background: #38bdf8;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-button {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px;
+        }
+
+        /* Ambient glowing background aura */
+        .ambient-glow-1 {
+            position: fixed;
+            width: 700px;
+            height: 700px;
+            top: -200px;
+            left: 10%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.3) 0%, rgba(14, 165, 233, 0.12) 40%, transparent 70%);
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            bottom: -150px;
+            right: 5%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, transparent 70%);
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Main Split-Screen Container */
+        .split-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1140px;
+            min-height: 690px;
+            background: rgba(12, 19, 36, 0.65);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--border-card);
+            border-radius: 36px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.95fr;
+            overflow: hidden;
+            box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.8),
+                        0 0 50px -10px rgba(56, 189, 248, 0.12);
+        }
+
+        /* ==================== LEFT SIDE: ANIMATED SHOWCASE ==================== */
+        .showcase-pane {
+            position: relative;
+            background: #0b1329;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        .slider-viewport {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .slide-item {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s ease-out;
+            transform: scale(1.06);
+        }
+
+        .slide-item.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .slide-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.45) saturate(1.2);
+        }
+
+        .slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(7, 12, 27, 0.4) 0%,
+                rgba(7, 12, 27, 0.7) 50%,
+                rgba(7, 12, 27, 0.95) 100%
+            );
+        }
+
+        .showcase-header {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .showcase-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .brand-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #ffffff;
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+
+        .system-pill {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--glow-cyan);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .showcase-content-wrapper {
+            position: relative;
+            z-index: 5;
+            margin-top: auto;
+            padding-bottom: 20px;
+        }
+
+        .slide-text {
+            display: none;
+            animation: slideUpFade 0.6s ease forwards;
+        }
+
+        .slide-text.active {
+            display: block;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--glow-cyan);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .slide-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.22;
+            color: #ffffff;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .slide-desc {
+            font-size: 14.5px;
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            max-width: 460px;
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .feature-pill {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 5px 12px;
+            font-size: 12px;
+            color: #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .feature-pill i {
+            color: #10b981;
+            font-size: 11px;
+        }
+
+        .showcase-footer {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .slider-indicators {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-dot {
+            height: 6px;
+            width: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider-dot.active {
+            width: 38px;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        .slider-nav-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-nav-arrow {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-size: 13px;
+        }
+
+        .btn-nav-arrow:hover {
+            background: rgba(56, 189, 248, 0.25);
+            border-color: var(--glow-cyan);
+            color: var(--glow-cyan);
+            transform: scale(1.08);
+        }
+
+        /* ==================== RIGHT SIDE: REGISTRATION FORM ==================== */
+        .form-pane {
+            position: relative;
+            background: var(--bg-card);
+            padding: 40px 38px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            border-left: 1px solid var(--border-card);
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        .form-pane::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+        .form-header {
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 13.5px;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .social-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .btn-social {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 10px 14px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .btn-social:hover {
+            background: rgba(51, 65, 85, 0.7);
+            transform: translateY(-2px);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 18px;
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .divider span {
+            padding: 0 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper .input-control {
+            padding-right: 48px;
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            transition: color 0.2s;
+            z-index: 5;
+        }
+
+        .password-toggle-btn:hover {
+            color: var(--glow-cyan);
+        }
+
+        .password-hint {
+            font-size: 11.5px;
+            margin-top: 5px;
+            padding-left: 6px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .hint-match {
+            color: #10b981;
+        }
+
+        .hint-mismatch {
+            color: #f87171;
+        }
+
+        .input-control {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 18px;
+            padding: 13px 18px;
+            color: #ffffff;
+            font-size: 13.5px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .input-control:focus {
+            border-color: var(--glow-cyan);
+            background: rgba(30, 41, 59, 0.9);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+        }
+
+        .input-control::placeholder {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .btn-primary-glow {
+            width: 100%;
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            border: none;
+            border-radius: 22px;
+            padding: 15px 20px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.45);
+            transition: all 0.3s ease;
+            margin-top: 6px;
+        }
+
+        .btn-primary-glow:hover {
+            background: linear-gradient(135deg, #53c8fb 0%, #7579f3 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(56, 189, 248, 0.6);
+        }
+
+        .auth-footer {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: #ffffff;
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 4px;
+            transition: color 0.2s;
+        }
+
+        .auth-footer a:hover {
+            color: var(--glow-cyan);
+            text-decoration: underline;
+        }
+
+        .legal-links {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+        }
+
+        .legal-links a {
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        /* ==================== TWO-STEP REGISTRATION CSS ==================== */
+        .step-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .step-number {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #6366f1);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.2px;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .role-tile {
+            position: relative;
+            background: rgba(30, 41, 59, 0.45);
+            border: 1.5px solid rgba(255, 255, 255, 0.08);
+            border-radius: 18px;
+            padding: 12px 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+        }
+
+        .role-tile:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+            background: rgba(30, 41, 59, 0.75);
+            transform: translateY(-2px);
+        }
+
+        .role-tile.active {
+            border-color: #38bdf8;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.18));
+            box-shadow: 0 0 20px rgba(56, 189, 248, 0.28);
+        }
+
+        .role-tile-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .role-tile.active .role-tile-icon {
+            background: rgba(56, 189, 248, 0.25);
+            transform: scale(1.08);
+        }
+
+        .role-tile-body {
+            flex-grow: 1;
+            min-width: 0;
+        }
+
+        .role-tile-name {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .role-tile-sub {
+            font-size: 11px;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .role-tile-check {
+            color: #38bdf8;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .role-tile.active .role-tile-check {
+            opacity: 1;
+        }
+
+        .btn-google-action {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.7);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 20px;
+            padding: 13px 18px;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 8px;
+        }
+
+        .btn-google-action:hover {
+            background: rgba(51, 65, 85, 0.9);
+            border-color: #38bdf8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(56, 189, 248, 0.35);
+        }
+
+        @media (max-width: 960px) {
+            .split-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 480px;
+            }
+            .showcase-pane {
+                display: none;
+            }
+            .form-pane {
+                border-left: none;
+                padding: 36px 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <div class="split-wrapper">
+        <!-- ==================== LEFT SIDE: 6 ANIMATED SHOWCASE SLIDES ==================== -->
+        <div class="showcase-pane">
+            <div class="slider-viewport">
+                <!-- Slide 1: Welcome to Modern VICOBA -->
+                <div class="slide-item active" id="slide-img-0">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide1.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 2: Building Savings & Shares Habit -->
+                <div class="slide-item" id="slide-img-1">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide2.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 3: Build Your Credit Score -->
+                <div class="slide-item" id="slide-img-2">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide3.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 4: Digital Guarantorship -->
+                <div class="slide-item" id="slide-img-3">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide4.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 5: Mobile Money Payment -->
+                <div class="slide-item" id="slide-img-4">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide5.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 6: Social & Emergency Protection -->
+                <div class="slide-item" id="slide-img-5">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide6.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+            </div>
+
+            <!-- Top Brand Header -->
+            <div class="showcase-header">
+                <div class="showcase-brand">
+                    <div class="brand-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <span class="brand-name">KobaFlow</span>
+                </div>
+                <div class="system-pill">
+                    <i class="fa-solid fa-user-plus text-info me-1"></i> New Membership
+                </div>
+            </div>
+
+            <!-- 6 Animated Text Captions for Registration -->
+            <div class="showcase-content-wrapper">
+                <!-- Text 1 -->
+                <div class="slide-text active" id="slide-txt-0">
+                    <div class="slide-tag"><i class="fa-solid fa-id-card"></i> Usajili wa Haraka</div>
+                    <h2 class="slide-title">Karibu Kwenye VICOBA ya Kidijitali</h2>
+                    <p class="slide-desc">Jiunge na mtandao wa kisasa wa kuweka akiba na kukopa. Pata Namba yako ya Uanachama ya kudumu kwa sekunde chache.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Uthibitisho Papo Hapo</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Hakuna Karatasi</span>
+                    </div>
+                </div>
+
+                <!-- Text 2 -->
+                <div class="slide-text" id="slide-txt-1">
+                    <div class="slide-tag"><i class="fa-solid fa-piggy-bank"></i> Akiba & Hisa</div>
+                    <h2 class="slide-title">Wekeza Katika Hisa za Kikundi</h2>
+                    <p class="slide-desc">Nunua hisa na weka akiba kila kikao. Kila hisa unayonunua inaongeza nguvu yako ya kukopa na kupokea gawio kubwa mwisho wa mwaka.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Gawio la Haki</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Ukuaji wa Mtaji</span>
+                    </div>
+                </div>
+
+                <!-- Text 3 -->
+                <div class="slide-text" id="slide-txt-2">
+                    <div class="slide-tag"><i class="fa-solid fa-chart-line"></i> Rekodi ya Fedha</div>
+                    <h2 class="slide-title">Jenga Alama Yako ya Credit Score</h2>
+                    <p class="slide-desc">Mfumo wa Data Science unaunda rekodi yako ya kifedha (Alama 0-100) inayokupa hadhi ya kukopa kiasi kikubwa zaidi kwa urahisi.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Alama 0–100 za Uaminifu</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Ufikiaji wa Mikopo</span>
+                    </div>
+                </div>
+
+                <!-- Text 4 -->
+                <div class="slide-text" id="slide-txt-3">
+                    <div class="slide-tag"><i class="fa-solid fa-users-viewfinder"></i> Wadhamini</div>
+                    <h2 class="slide-title">Dhamini na Udhaminiwe Kidijitali</h2>
+                    <p class="slide-desc">Usiwe na hofu ya kupoteza haki zako. Mfumo unahakikisha kila mdhamini anathibitishwa kupitia hisa zake bila usumbufu.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Uwazi kwa Wote</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Usalama wa Kikundi</span>
+                    </div>
+                </div>
+
+                <!-- Text 5 -->
+                <div class="slide-text" id="slide-txt-4">
+                    <div class="slide-tag"><i class="fa-solid fa-wallet"></i> Malipo ya Simu</div>
+                    <h2 class="slide-title">Unganisha na M-Pesa & Tigo Pesa</h2>
+                    <p class="slide-desc">Fanya miamala yote ya akiba na mikopo kwa usalama kupitia simu yako ya mkononi kutoka popote nchini Tanzania.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Lipa Namba & QR</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Rekodi Papo Hapo</span>
+                    </div>
+                </div>
+
+                <!-- Text 6 -->
+                <div class="slide-text" id="slide-txt-5">
+                    <div class="slide-tag"><i class="fa-solid fa-shield-heart"></i> Mfuko wa Jamii</div>
+                    <h2 class="slide-title">Msaada wa Dharura Wakati wa Shida</h2>
+                    <p class="slide-desc">Mfuko wa Jamii unakulinda wewe na familia yako dhidi ya matatizo ya kiafya, misiba, au dharura za ghafla.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Mshikamano wa Kweli</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Msaada wa Haraka</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Navigation Dots & Arrows -->
+            <div class="showcase-footer">
+                <div class="slider-indicators">
+                    <div class="slider-dot active" onclick="goToSlide(0)"></div>
+                    <div class="slider-dot" onclick="goToSlide(1)"></div>
+                    <div class="slider-dot" onclick="goToSlide(2)"></div>
+                    <div class="slider-dot" onclick="goToSlide(3)"></div>
+                    <div class="slider-dot" onclick="goToSlide(4)"></div>
+                    <div class="slider-dot" onclick="goToSlide(5)"></div>
+                </div>
+
+                <div class="slider-nav-btns">
+                    <button class="btn-nav-arrow" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="btn-nav-arrow" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RIGHT SIDE: REGISTRATION FORM ==================== -->
+        <div class="form-pane">
+            <div class="form-header">
+                <h1 class="title">Fungua Akaunti Mpya</h1>
+                <p class="subtitle">Jiunge na mtandao wa kisasa wa VICOBA & SACCOS kidijitali</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-error">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <!-- Google Sign-Up Action Button -->
+            <button type="button" class="btn-google-action" onclick="triggerGoogleSignUp()">
+                <svg style="width: 20px; height: 20px; flex-shrink: 0;" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                </svg>
+                <span style="font-size: 13.5px;">Endelea na Google (Jisajili Haraka)</span>
+                <i class="fa-solid fa-arrow-right ms-auto text-secondary"></i>
+            </button>
+
+            <div class="divider my-3">
+                <span>Au Jaza Fomu Hapa Chini</span>
+            </div>
+
+            <!-- Registration Form (Manual) -->
+            <form method="POST" action="{% url 'members:register' %}" id="register-form">
+                {% csrf_token %}
+                <input type="hidden" name="role" id="hiddenRoleInput" value="MEMBER">
+
+                <div class="form-row">
+                    <input type="text" name="first_name" class="input-control" placeholder="Jina la Kwanza *" required value="{{ first_name|default:'' }}">
+                    <input type="text" name="last_name" class="input-control" placeholder="Jina la Ukoo *" required value="{{ last_name|default:'' }}">
+                </div>
+
+                <div class="form-group">
+                    <input type="tel" name="phone_number" class="input-control" placeholder="Namba ya Simu (+255 7XX XXX XXX au 07XX...) *" required value="{{ phone_number|default:'' }}">
+                </div>
+
+                <div class="form-group">
+                    <input type="email" id="regEmailInput" name="email" class="input-control" placeholder="Barua Pepe / Email (Hiari / Kama unayo)" value="{{ email|default:'' }}" oninput="updateSubmitButtonText()">
+                    <small style="font-size: 11.5px; color: #94a3b8; padding-left: 6px; margin-top: 4px; display: flex; align-items: center; gap: 5px;">
+                        <i class="fa-regular fa-envelope text-info"></i> Ukijaza barua pepe, utatumiwa kodi ya uthibitisho (OTP) kwenye email hiyo.
+                    </small>
+                </div>
+
+                <div class="form-row">
+                    <input type="text" name="username" class="input-control" placeholder="Jina la Mtumiaji (Hiari)" value="{{ username|default:'' }}">
+                    <input type="text" name="national_id" class="input-control" placeholder="Namba ya NIDA (Hiari)" value="{{ national_id|default:'' }}">
+                </div>
+
+                <!-- Password Field with Eye Toggle -->
+                <div class="form-group">
+                    <div class="password-wrapper">
+                        <input type="password" id="reg-password" name="password" class="input-control" placeholder="Tengeneza Nenosiri (Angalau herufi 6) *" required oninput="checkPasswordMatch()">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-password', 'reg-eye-1')" title="Onyesha / Ficha Nenosiri">
+                            <i class="fa-regular fa-eye" id="reg-eye-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Confirm Password Field with Eye Toggle -->
+                <div class="form-group">
+                    <div class="password-wrapper">
+                        <input type="password" id="reg-confirm-password" name="confirm_password" class="input-control" placeholder="Rudia Nenosiri *" required oninput="checkPasswordMatch()">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('reg-confirm-password', 'reg-eye-2')" title="Onyesha / Ficha Nenosiri">
+                            <i class="fa-regular fa-eye" id="reg-eye-2"></i>
+                        </button>
+                    </div>
+                    <div id="match-indicator" class="password-hint"></div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn-primary-glow">
+                    <span id="submitBtnText">Kamilisha Usajili na Ingia Moja kwa Moja</span> &bull; <i class="fa-solid fa-arrow-right ms-1"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Tayari una akaunti? <a href="/login/">Ingia Hapa (Log In)</a>
+            </div>
+
+            <div class="legal-links">
+                <a href="#">Terms of Service</a> &bull; <a href="#">Privacy Policy</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Auto-Slide Script -->
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 6;
+        let slideInterval;
+
+        function updateSlide(index) {
+            for (let i = 0; i < totalSlides; i++) {
+                const img = document.getElementById(`slide-img-${i}`);
+                const txt = document.getElementById(`slide-txt-${i}`);
+                const dots = document.querySelectorAll('.slider-dot');
+
+                if (img) img.classList.remove('active');
+                if (txt) txt.classList.remove('active');
+                if (dots[i]) dots[i].classList.remove('active');
+            }
+
+            const activeImg = document.getElementById(`slide-img-${index}`);
+            const activeTxt = document.getElementById(`slide-txt-${index}`);
+            const activeDot = document.querySelectorAll('.slider-dot')[index];
+
+            if (activeImg) activeImg.classList.add('active');
+            if (activeTxt) activeTxt.classList.add('active');
+            if (activeDot) activeDot.classList.add('active');
+
+            currentSlide = index;
+        }
+
+        function nextSlide() {
+            let next = (currentSlide + 1) % totalSlides;
+            updateSlide(next);
+            resetTimer();
+        }
+
+        function prevSlide() {
+            let prev = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateSlide(prev);
+            resetTimer();
+        }
+
+        function goToSlide(index) {
+            updateSlide(index);
+            resetTimer();
+        }
+
+        function startTimer() {
+            slideInterval = setInterval(nextSlide, 4500);
+        }
+
+        function resetTimer() {
+            clearInterval(slideInterval);
+            startTimer();
+        }
+
+        startTimer();
+
+        // Password visibility toggle
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // Live Password Match Checker
+        function checkPasswordMatch() {
+            const pwd = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm-password').value;
+            const indicator = document.getElementById('match-indicator');
+
+            if (!confirm) {
+                indicator.innerHTML = '';
+                return;
+            }
+
+            if (pwd === confirm) {
+                indicator.innerHTML = '<i class="fa-solid fa-circle-check"></i> Manenosiri yanafanana kikamilifu';
+                indicator.className = 'password-hint hint-match';
+            } else {
+                indicator.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Manenosiri hayafanani bado, tafadhali hakiki';
+                indicator.className = 'password-hint hint-mismatch';
+            }
+        }
+
+        // Dynamic Submit Button Text based on Email Presence
+        function updateSubmitButtonText() {
+            const emailInput = document.getElementById('regEmailInput');
+            const submitBtnText = document.getElementById('submitBtnText');
+            if (!submitBtnText) return;
+            if (emailInput && emailInput.value.trim().length > 0 && emailInput.value.includes('@')) {
+                submitBtnText.textContent = 'Kamilisha Usajili na Thibitisha Email';
+            } else {
+                submitBtnText.textContent = 'Kamilisha Usajili na Ingia Moja kwa Moja';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', updateSubmitButtonText);
+
+        // ==================== GOOGLE SIGN UP HANDLER ====================
+        function triggerGoogleSignUp() {
+            const phoneInput = document.querySelector('input[name="phone_number"]');
+            const phone = phoneInput ? phoneInput.value.trim() : '';
+
+            let url = "{% url 'google_login' %}?action=signup&role=MEMBER";
+            if (phone) {
+                url += "&phone=" + encodeURIComponent(phone);
+            }
+            window.location.href = url;
+        }
+
+        function triggerAppleAuth() {
+            Swal.fire({
+                icon: 'info',
+                title: 'Apple Sign-In',
+                text: 'Huduma ya Apple itapatikana hivi karibuni kwenye vifaa vya iOS.',
+                background: '#0f172a',
+                color: '#ffffff'
+            });
+        }
+    </script>
+</body>
+</html>

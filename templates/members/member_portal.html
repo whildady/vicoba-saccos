@@ -1,0 +1,479 @@
+{% extends 'base.html' %}
+
+{% block title %}Akaunti Yangu | KobaFlow Member Portal{% endblock %}
+{% block page_title %}<i class="fa-solid fa-user-circle text-info me-2"></i>Akaunti Yangu ya VICOBA{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Welcome Header Banner -->
+    <div class="glass-card p-4 mb-4 position-relative overflow-hidden" style="border-left: 4px solid var(--glow-cyan) !important;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div>
+                    <span class="role-pill role-member mb-2"><i class="fa-solid fa-id-card"></i> {{ member.member_number }} &bull; {{ member.get_role_display }}</span>
+                    <h2 class="fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                        Karibu, {{ member.full_name }}
+                    </h2>
+                    <p class="text-secondary small mb-0">Hapa unaweza kuona hisa zako, akiba, alama za uaminifu, na kuomba mkopo mpya.</p>
+                </div>
+            </div>
+            <div>
+                <button type="button" class="btn-glow-cyan" data-bs-toggle="modal" data-bs-target="#applyLoanModal">
+                    <i class="fa-solid fa-hand-holding-dollar"></i> Omba Mkopo Mpya
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Executive Leadership Access Banner (if appointed by Chairperson) -->
+    {% if member.role == 'TREASURER' %}
+    <div class="glass-card p-3 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" 
+         style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(5, 150, 105, 0.28)); border: 1px solid rgba(16, 185, 129, 0.45); border-left: 5px solid #10b981 !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; background: rgba(16, 185, 129, 0.25); color: #34d399; font-size: 22px;">
+                <i class="fa-solid fa-vault"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                    Uongozi wa Hazina &bull; Wewe ni Mweka Hazina (Treasurer)
+                    <span class="badge bg-success-subtle text-success border border-success px-2 py-0.5 rounded-pill small">Mamlaka Kamili</span>
+                </h6>
+                <div class="text-secondary small">Una mamlaka ya kuingia Dawati la Hazina kusimamia maduhuli ya akiba, michango ya jamii, na kuidhinisha malipo.</div>
+            </div>
+        </div>
+        <a href="{% url 'savings:treasury_portal' %}" class="btn btn-glow-cyan text-white px-3.5 py-2 rounded-pill fw-bold text-nowrap">
+            <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Ingia Dawati la Hazina &rarr;
+        </a>
+    </div>
+    {% elif member.role == 'SECRETARY' %}
+    <div class="glass-card p-3 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" 
+         style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.25)); border: 1px solid rgba(56, 189, 248, 0.45); border-left: 5px solid #38bdf8 !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; background: rgba(56, 189, 248, 0.25); color: #38bdf8; font-size: 22px;">
+                <i class="fa-solid fa-pen-nib"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                    Uongozi wa Sekretarieti &bull; Wewe ni Katibu (Secretary)
+                    <span class="badge bg-info-subtle text-info border border-info px-2 py-0.5 rounded-pill small">Mamlaka Kamili</span>
+                </h6>
+                <div class="text-secondary small">Una mamlaka ya kuingia Dawati la Katibu kupitia maombi ya mikopo, kusimamia wadhamini, na daftari la wanachama.</div>
+            </div>
+        </div>
+        <a href="{% url 'loans:secretary_portal' %}" class="btn btn-glow-cyan text-white px-3.5 py-2 rounded-pill fw-bold text-nowrap">
+            <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Ingia Dawati la Katibu &rarr;
+        </a>
+    </div>
+    {% elif member.role == 'CHAIRPERSON' or user.is_superuser %}
+    <div class="glass-card p-3 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" 
+         style="background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(217, 119, 6, 0.28)); border: 1px solid rgba(245, 158, 11, 0.45); border-left: 5px solid #f59e0b !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 46px; height: 46px; background: rgba(245, 158, 11, 0.25); color: #fbbf24; font-size: 22px;">
+                <i class="fa-solid fa-crown"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                    Uongozi Mkuu &bull; Wewe ni Mwenyekiti wa Kikundi
+                    <span class="badge bg-warning-subtle text-warning border border-warning px-2 py-0.5 rounded-pill small">Msimamizi Mkuu</span>
+                </h6>
+                <div class="text-secondary small">Una mamlaka kamili ya kuongoza SACCOS, kupitia takwimu kuu za fedha, na kuteua viongozi.</div>
+            </div>
+        </div>
+        <a href="{% url 'analytics:dashboard' %}" class="btn btn-glow-cyan text-white px-3.5 py-2 rounded-pill fw-bold text-nowrap">
+            <i class="fa-solid fa-chart-line me-1"></i> Fungua Dashibodi Kuu &rarr;
+        </a>
+    </div>
+    {% endif %}
+
+    <!-- Urgent Disciplinary Fine Alert Banner (if member has unpaid fines) -->
+    {% if total_fines_unpaid > 0 %}
+    <div class="glass-card p-3.5 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" 
+         style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(185, 28, 28, 0.32)); border: 1px solid rgba(239, 68, 68, 0.45); border-left: 5px solid #ef4444 !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background: rgba(239, 68, 68, 0.28); color: #f87171; font-size: 22px;">
+                <i class="fa-solid fa-gavel"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                    Tahadhari ya Faini &bull; Unadaiwa TZS {{ total_fines_unpaid|floatformat:0 }}
+                    <span class="badge bg-danger text-white rounded-pill small">{{ unpaid_fines.count }} Faini</span>
+                </h6>
+                <div class="text-secondary small mt-0.5">
+                    Una faini za kinidhamu za kikaoni ambazo hazijalipwa. Tafadhali wasilisha au ripoti malipo yako mapema.
+                </div>
+            </div>
+        </div>
+        <div class="d-flex gap-2 align-items-center">
+            <a href="{% url 'members:my_fines' %}" class="btn btn-danger text-white px-3.5 py-2 rounded-pill fw-bold text-nowrap">
+                <i class="fa-solid fa-receipt me-1"></i> Lipa / Ripoti Faini &rarr;
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- 4 Personal KPI Cards -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Hisa Zangu -->
+        <div class="col-xl-3 col-md-6" id="my-shares">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary small fw-bold text-uppercase">Hisa Zangu (Shares)</span>
+                    <div class="rounded-3 p-2" style="background: rgba(56, 189, 248, 0.15); color: var(--glow-cyan);"><i class="fa-solid fa-coins fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ total_shares_val|floatformat:0 }}
+                </div>
+                <div class="text-secondary small">
+                    <span class="text-info fw-bold">{{ total_shares_count }} Hisa</span> &bull; Kikomo cha kukopa: <strong class="text-white">TZS {{ max_borrowing_capacity|floatformat:0 }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Akiba Yangu -->
+        <div class="col-xl-3 col-md-6" id="my-savings">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary small fw-bold text-uppercase">Akiba Yangu (Savings)</span>
+                    <div class="rounded-3 p-2" style="background: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fa-solid fa-piggy-bank fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ total_savings_val|floatformat:0 }}
+                </div>
+                <div class="text-secondary small">
+                    Mfuko wa Jamii: <strong class="text-warning">TZS {{ total_social_val|floatformat:0 }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Mkopo Wangu Amilifu -->
+        <div class="col-xl-3 col-md-6" id="my-loans">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary small fw-bold text-uppercase">Mkopo Wangu Amilifu</span>
+                    <div class="rounded-3 p-2" style="background: rgba(99, 102, 241, 0.15); color: var(--glow-indigo);"><i class="fa-solid fa-receipt fs-5"></i></div>
+                </div>
+                {% if active_loan %}
+                    <div class="h2 fw-bold text-danger mb-1" style="font-family: 'Outfit', sans-serif;">
+                        TZS {{ active_loan.remaining_balance|floatformat:0 }}
+                    </div>
+                    <div class="text-secondary small">
+                        Deni la <span class="text-white">{{ active_loan.loan_code }}</span> &bull; Riba: {{ active_loan.interest_rate_percent }}%
+                    </div>
+                {% else %}
+                    <div class="h2 fw-bold text-success mb-1" style="font-family: 'Outfit', sans-serif;">
+                        Hakuna Deni
+                    </div>
+                    <div class="text-success small">
+                        <i class="fa-solid fa-circle-check"></i> Huna deni linaloendelea
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 4. Data Science Credit Score -->
+        <div class="col-xl-3 col-md-6" id="credit-score">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary small fw-bold text-uppercase">Credit Score Yangu</span>
+                    <div class="rounded-3 p-2" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fa-solid fa-brain fs-5"></i></div>
+                </div>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <div class="h2 fw-bold text-white mb-0" style="font-family: 'Outfit', sans-serif;">
+                        {{ credit_score_data.credit_score }}
+                    </div>
+                    <span class="text-secondary small">/ 100</span>
+                </div>
+                <div class="progress mb-2" style="height: 6px; background: rgba(30, 41, 59, 0.8); border-radius: 10px;">
+                    <div class="progress-bar bg-{{ credit_score_data.badge_color }}" style="width: {{ credit_score_data.credit_score }}%;"></div>
+                </div>
+                <span class="role-pill bg-{{ credit_score_data.badge_color }}-subtle text-{{ credit_score_data.badge_color }} border border-{{ credit_score_data.badge_color }}">
+                    {{ credit_score_data.rating }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Main Content Columns -->
+    <div class="row g-4">
+        <!-- Left: Quick Loan Application Card -->
+        <div class="col-lg-7">
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom" style="border-color: rgba(255, 255, 255, 0.08) !important;">
+                    <div>
+                        <h5 class="fw-bold text-white mb-1"><i class="fa-solid fa-file-invoice-dollar text-info me-2"></i>Maombi ya Mkopo Mpya</h5>
+                        {% if max_borrowing_capacity > 0 %}
+                            <p class="text-secondary small mb-0">Unaweza kuomba mkopo usiozidi mara 3 ya hisa zako (Upeo wako: <strong class="text-info">TZS {{ max_borrowing_capacity|floatformat:0 }}</strong>).</p>
+                        {% else %}
+                            <p class="text-warning small mb-0"><i class="fa-solid fa-triangle-exclamation me-1"></i> Huna hisa bado za kukopea (Upeo: TZS 0). Nunua hisa kwanza ili kuongeza uwezo wa kukopa.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <form method="POST" action="{% url 'members:my_account' %}"
+                      data-confirm
+                      data-confirm-title="Wasilisha Ombi la Mkopo?"
+                      data-confirm-text="Je, una uhakika unataka kuwasilisha maombi haya ya mkopo kwa Katibu na Mwenyekiti?"
+                      data-confirm-icon="question"
+                      data-confirm-btn="<i class='fa-solid fa-paper-plane me-1'></i> Ndio, Wasilisha"
+                      data-confirm-color="#38bdf8">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="apply_loan">
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold">Kiasi Unachoomba (TZS)</label>
+                            <input type="number" name="principal_amount" class="glass-input" placeholder="mfano: 300000" {% if max_borrowing_capacity > 0 %}max="{{ max_borrowing_capacity|floatformat:0 }}"{% endif %} min="1000" step="1000" required>
+                            <div class="text-muted small mt-1">
+                                {% if max_borrowing_capacity > 0 %}
+                                    Kiwango cha juu: <strong class="text-info">TZS {{ max_borrowing_capacity|floatformat:0 }}</strong>
+                                {% else %}
+                                    <span class="text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i> Kikomo: TZS 0 (Nunua hisa kwanza)</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold">Muda wa Mkopo (Miezi)</label>
+                            <select name="duration_months" class="glass-input" required>
+                                <option value="1">Mwezi 1 (Riba 10%)</option>
+                                <option value="2">Miezi 2 (Riba 10%)</option>
+                                <option value="3" selected>Miezi 3 (Riba 10%)</option>
+                                <option value="6">Miezi 6 (Riba 10%)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Sababu ya Mkopo / Matumizi</label>
+                        <input type="text" name="purpose" class="glass-input" placeholder="mfano: Kuongeza mtaji wa biashara ya nafaka" required>
+                    </div>
+
+                    <!-- Guarantors Selection (VICOBA Rule: Must pick 2 members) -->
+                    <div class="p-3 mb-4 rounded-3" style="background: rgba(30, 41, 59, 0.4); border: 1px dashed rgba(255, 255, 255, 0.15);">
+                        <div class="fw-bold text-info small mb-2"><i class="fa-solid fa-users me-1"></i> Chagua Wadhamini Wawili (Wadhamini wa Hisa):</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary small">Mdhamini wa Kwanza</label>
+                                <select name="guarantor_1" class="glass-input" required>
+                                    <option value="">-- Chagua Mwanachama --</option>
+                                    {% for m in other_members %}
+                                        <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary small">Mdhamini wa Pili</label>
+                                <select name="guarantor_2" class="glass-input" required>
+                                    <option value="">-- Chagua Mwanachama --</option>
+                                    {% for m in other_members %}
+                                        <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-glow-cyan w-100 justify-content-center py-3">
+                        <i class="fa-solid fa-paper-plane"></i> Wasilisha Maombi ya Mkopo
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right: Recent Shares & Guaranteed Loans -->
+        <div class="col-lg-5">
+            <!-- Mikopo Niliyoidhamini -->
+            <div class="glass-card p-4 mb-4" id="guarantors">
+                <h6 class="fw-bold text-white mb-3"><i class="fa-solid fa-shield-halved text-success me-2"></i>Mikopo Niliyoidhamini (Wadhamini)</h6>
+                {% if guaranteed_by_me %}
+                    <div class="list-group list-group-flush bg-transparent">
+                        {% for g in guaranteed_by_me %}
+                        <div class="list-group-item bg-transparent text-white px-0 py-2 border-bottom" style="border-color: rgba(255,255,255,0.05) !important;">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="fw-bold small">{{ g.loan.member.full_name }}</div>
+                                    <div class="text-secondary small">{{ g.loan.loan_code }} &bull; {{ g.loan.get_status_display }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="text-warning small fw-bold">TZS {{ g.amount_guaranteed|floatformat:0 }}</div>
+                                    <div class="text-muted small">Udhamini</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-secondary small mb-0">Hujamdhamini mwanachama yeyote kwa sasa.</p>
+                {% endif %}
+            </div>
+
+            <!-- Historia ya Ununuzi wa Hisa -->
+            <div class="glass-card p-4">
+                <h6 class="fw-bold text-white mb-3"><i class="fa-solid fa-receipt text-warning me-2"></i>Ununuzi wa Hisa wa Hivi Karibuni</h6>
+                {% if recent_shares %}
+                    <div class="list-group list-group-flush bg-transparent">
+                        {% for s in recent_shares %}
+                        <div class="list-group-item bg-transparent text-white px-0 py-2 border-bottom" style="border-color: rgba(255,255,255,0.05) !important;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold small">{{ s.shares_count }} Hisa zilinunuliwa</div>
+                                    <div class="text-secondary small">{{ s.purchase_date }} &bull; {{ s.get_payment_method_display }}</div>
+                                </div>
+                                <div class="text-success fw-bold small">
+                                    +TZS {{ s.total_amount|floatformat:0 }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-secondary small mb-0">Hakuna kumbukumbu za hisa bado.</p>
+                {% endif %}
+            </div>
+
+            <!-- Faini na Nidhamu Yangu -->
+            <div class="glass-card p-4 mt-4" id="fines-summary">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold text-white mb-0"><i class="fa-solid fa-gavel text-danger me-2"></i>Faini na Adhabu Zangu</h6>
+                    <a href="{% url 'members:my_fines' %}" class="btn btn-sm btn-outline-info rounded-pill py-0.5 px-2.5 small" style="font-size: 11px;">
+                        Tazama Zote &rarr;
+                    </a>
+                </div>
+                {% if fines_list %}
+                    <div class="list-group list-group-flush bg-transparent">
+                        {% for f in fines_list %}
+                        <div class="list-group-item bg-transparent text-white px-0 py-2 border-bottom" style="border-color: rgba(255,255,255,0.05) !important;">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold small">{{ f.get_category_display }}</div>
+                                    <div class="text-secondary small">{{ f.fine_date }} &bull; {% if f.is_paid %}<span class="text-success"><i class="fa-solid fa-check me-0.5"></i>Imelipwa</span>{% else %}<span class="text-danger"><i class="fa-solid fa-hourglass-half me-0.5"></i>Inadaiwa</span>{% endif %}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="{% if f.is_paid %}text-success{% else %}text-danger{% endif %} fw-bold small">
+                                        TZS {{ f.amount|floatformat:0 }}
+                                    </div>
+                                    {% if not f.is_paid %}
+                                        <a href="{% url 'members:my_fines' %}" class="badge bg-danger text-white text-decoration-none mt-1 d-inline-block" style="font-size: 10px; padding: 2px 8px;">
+                                            Lipa Sasa
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fa-solid fa-circle-check text-success fa-2x mb-2 opacity-50"></i>
+                        <p class="text-secondary small mb-0">Huna faini yoyote. Nidhamu yako kikaoni iko safi!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<!-- ==================== APPLY LOAN MODAL ==================== -->
+<div class="modal fade" id="applyLoanModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass-card p-4 text-white border-secondary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-hand-holding-dollar text-info me-2"></i>Fomu ya Maombi ya Mkopo Mpya
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'members:my_account' %}"
+                  data-confirm
+                  data-confirm-title="Wasilisha Ombi la Mkopo?"
+                  data-confirm-text="Je, una uhakika unataka kuwasilisha maombi haya ya mkopo kwa Katibu na Mwenyekiti?"
+                  data-confirm-icon="question"
+                  data-confirm-btn="<i class='fa-solid fa-paper-plane me-1'></i> Ndio, Wasilisha"
+                  data-confirm-color="#38bdf8">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="apply_loan">
+                <div class="modal-body">
+                    <div class="p-3 mb-3 rounded-4" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25);">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-secondary small fw-bold">KIKOMO CHAKO CHA KUKOPA (MAX CAPACITY)</div>
+                                <div class="h4 fw-bold text-white mb-0">TZS {{ max_borrowing_capacity|floatformat:0 }}</div>
+                            </div>
+                            <span class="role-pill role-treasurer"><i class="fa-solid fa-calculator"></i> Mara 3 ya Hisa ({{ total_shares_count }} hisa)</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold">Kiasi Unachoomba (TZS) *</label>
+                            <input type="number" name="principal_amount" class="glass-input" placeholder="mfano: 300000" {% if max_borrowing_capacity > 0 %}max="{{ max_borrowing_capacity|floatformat:0 }}"{% endif %} min="1000" step="1000" required>
+                            <div class="text-secondary small mt-1" style="font-size: 11px;">
+                                {% if max_borrowing_capacity > 0 %}
+                                    Kiwango cha juu: <strong class="text-info">TZS {{ max_borrowing_capacity|floatformat:0 }}</strong>
+                                {% else %}
+                                    <span class="text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i> Kikomo: TZS 0 (Nunua hisa kwanza)</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold">Muda wa Mkopo (Miezi) *</label>
+                            <select name="duration_months" class="glass-input" required>
+                                <option value="1">Mwezi 1 (Riba 10%)</option>
+                                <option value="2">Miezi 2 (Riba 10%)</option>
+                                <option value="3" selected>Miezi 3 (Riba 10%)</option>
+                                <option value="6">Miezi 6 (Riba 10%)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Sababu ya Mkopo / Matumizi *</label>
+                        <input type="text" name="purpose" class="glass-input" placeholder="mfano: Mtaji wa kukuza biashara ya maduka" required>
+                    </div>
+
+                    <!-- Guarantors Selection -->
+                    <div class="p-3 mb-3 rounded-4" style="background: rgba(30, 41, 59, 0.5); border: 1px dashed rgba(255, 255, 255, 0.15);">
+                        <div class="fw-bold text-warning small mb-2"><i class="fa-solid fa-users me-1"></i> Kanuni ya VICOBA: Chagua Wadhamini Wawili (Wadhamini wa Hisa):</div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary small">Mdhamini wa Kwanza *</label>
+                                <select name="guarantor_1" class="glass-input" required>
+                                    <option value="">-- Chagua Mwanachama --</option>
+                                    {% for m in other_members %}
+                                        <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-secondary small">Mdhamini wa Pili *</label>
+                                <select name="guarantor_2" class="glass-input" required>
+                                    <option value="">-- Chagua Mwanachama --</option>
+                                    {% for m in other_members %}
+                                        <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn-glow-cyan">
+                        <i class="fa-solid fa-paper-plane me-1"></i> Wasilisha Maombi ya Mkopo Sasa
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+</div>
+{% endblock %}

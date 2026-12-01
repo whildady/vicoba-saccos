@@ -1,0 +1,70 @@
+<!-- ==================== UNIVERSAL KOBAFLOW TOP NAVBAR ==================== -->
+<header class="top-navbar">
+    <div class="d-flex align-items-center gap-2 gap-md-3 overflow-hidden">
+        <button class="btn-mobile-toggle" onclick="toggleSidebar()">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+        <h1 class="breadcrumb-title">
+            {% block page_title %}VICOBA & SACCOS Intelligence{% endblock %}
+        </h1>
+    </div>
+
+    <div class="d-flex align-items-center gap-1.5 gap-md-2 flex-shrink-0">
+        <!-- 0. Universal Spotlight Search Button (Tafuta Chochote) -->
+        <button type="button" class="btn btn-glass d-none d-md-flex align-items-center gap-2 py-1.5 px-3 search-trigger-btn" onclick="openGlobalSearchModal()" title="Tafuta chochote (Ctrl + K au /)">
+            <i class="fa-solid fa-magnifying-glass text-info"></i>
+            <span class="text-secondary small fw-medium" style="min-width: 135px; text-align: left;">Tafuta chochote...</span>
+            <kbd class="badge bg-dark border border-secondary text-secondary ms-1 py-0.5 px-1.5" style="font-size: 10px; font-family: inherit;">Ctrl K</kbd>
+        </button>
+        <button type="button" class="btn btn-glass d-md-none py-1.5 px-2" onclick="openGlobalSearchModal()" title="Tafuta Chochote">
+            <i class="fa-solid fa-magnifying-glass text-info"></i>
+        </button>
+
+        <!-- 1. Theme Toggle Button (Dark / Light Mode) -->
+        <button type="button" class="btn btn-glass py-1.5 px-2" id="themeToggleBtn" onclick="toggleTheme()" title="Badili Mwonekano (Dark/Light)">
+            <i class="fa-solid fa-moon text-warning" id="themeIcon"></i>
+        </button>
+
+        <!-- 2. Interactive Notification Bell Button -->
+        <button type="button" class="btn btn-glass py-1.5 px-2 position-relative" onclick="openNotificationsModal()" title="Arifa za Mfumo">
+            <i class="fa-solid fa-bell text-warning"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" 
+                  style="font-size: 10px; {% if not unread_notifications_count or unread_notifications_count == 0 %}display: none;{% endif %}">
+                {{ unread_notifications_count|default:'0' }}
+            </span>
+        </button>
+
+        <!-- 3. Change Language Switcher (Kiswahili / English) -->
+        <button type="button" class="btn btn-glass py-1.5 px-2 d-flex align-items-center gap-1.5" onclick="toggleLanguageSelector()" title="Badili Lugha / Change Language">
+            <i class="fa-solid fa-globe text-info"></i>
+            <span id="currentLangLabel" style="font-size: 11.5px; font-weight: 700;">SW</span>
+        </button>
+
+        {% if user.is_authenticated %}
+            <!-- User Avatar Circle Only (Links to Settings, No Name Text) -->
+            <a href="{% url 'members:settings' %}" class="d-flex align-items-center justify-content-center text-decoration-none rounded-circle header-avatar-btn" 
+               style="width: 32px; height: 32px; padding: 1.5px; border: 2px solid var(--glow-cyan); background: rgba(30, 41, 59, 0.7); box-shadow: 0 0 10px rgba(56, 189, 248, 0.25); transition: all 0.25s ease;" 
+               title="Mipangilio ya Wasifu / Profile Settings">
+                <div class="user-avatar-circle" style="width: 100%; height: 100%; font-size: 12px; font-weight: 700; overflow: hidden; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgba(56,189,248,0.25), rgba(99,102,241,0.3)); color: #ffffff;">
+                    {% if user.vicoba_profile and user.vicoba_profile.profile_picture %}
+                        <img src="{{ user.vicoba_profile.profile_picture.url }}" alt="{{ user.first_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        {{ user.first_name|default:user.username|slice:":1"|upper }}
+                    {% endif %}
+                </div>
+            </a>
+
+            <!-- Logout Button -->
+            <a href="{% url 'members:logout' %}" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1 btn-logout-swal d-none d-sm-inline-flex align-items-center" title="Toka Kwenye Mfumo">
+                <i class="fa-solid fa-power-off"></i>
+            </a>
+        {% else %}
+            <a href="{% url 'members:login' %}" class="btn-glow-cyan py-1.5 px-3 small">
+                Login
+            </a>
+        {% endif %}
+    </div>
+</header>
+
+<!-- Global Spotlight Search Modal -->
+{% include 'includes/search_modal.html' %}

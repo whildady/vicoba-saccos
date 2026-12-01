@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Daftari la Hisa | Dawati la Hazina{% endblock %}
+{% block page_title %}Daftari Kuu la Hisa (Share Capital Register){% endblock %}
+
+{% block content %}
+<!-- Top Header Section with Back Button -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div>
+            <h1 class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                <i class="fa-solid fa-coins text-info me-2"></i>Daftari Kuu la Hisa (Shares Ledger)
+            </h1>
+            <p class="text-secondary small mb-0">
+                Usimamizi wa ununuzi wa hisa za kikundi, gawio la faida, na mtaji mkuu wa wanachama
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Metrics Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="glass-card p-3 d-flex align-items-center gap-3">
+            <div class="rounded-4 p-3 d-flex align-items-center justify-content-center" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); width: 56px; height: 56px;">
+                <i class="fa-solid fa-coins text-info fs-4"></i>
+            </div>
+            <div>
+                <div class="text-secondary small fw-bold text-uppercase">Jumla ya Mtaji wa Hisa</div>
+                <div class="h3 fw-bold text-white mb-0">TZS {{ total_shares_val|floatformat:0 }}</div>
+                <div class="text-info small" style="font-size: 11px;">Core Equity &bull; Msingi wa Gawio</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="glass-card p-3 d-flex align-items-center gap-3">
+            <div class="rounded-4 p-3 d-flex align-items-center justify-content-center" style="background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3); width: 56px; height: 56px;">
+                <i class="fa-solid fa-layer-group text-primary fs-4"></i>
+            </div>
+            <div>
+                <div class="text-secondary small fw-bold text-uppercase">Idadi ya Hisa Zote</div>
+                <div class="h3 fw-bold text-white mb-0">{{ total_shares_count }} Hisa</div>
+                <div class="text-secondary small" style="font-size: 11px;">(TZS 10,000 kila hisa)</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Shares Ledger Table Card -->
+<div class="glass-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom" style="border-color: rgba(255,255,255,0.08) !important;">
+        <div>
+            <h5 class="fw-bold text-white mb-1"><i class="fa-solid fa-book-bookmark text-info me-2"></i>Miamala ya Ununuzi wa Hisa</h5>
+            <p class="text-secondary small mb-0">Orodha kamili ya hisa zote zilizonunuliwa na wanachama.</p>
+        </div>
+        <button type="button" class="btn-glow-cyan py-1.5 px-3 small" data-bs-toggle="modal" data-bs-target="#recordSharesModal">
+            <i class="fa-solid fa-plus me-1"></i> Rekodi Hisa Mpya
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+            <thead>
+                <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <th>Mwanachama</th>
+                    <th>Idadi ya Hisa</th>
+                    <th>Thamani Kamili (TZS)</th>
+                    <th>Njia ya Malipo & Kumbukumbu</th>
+                    <th>Tarehe ya Malipo</th>
+                    <th class="text-end">Kitendo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in shares_list %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <td>
+                        <div class="fw-bold text-white fs-6">{{ s.member.full_name }}</div>
+                        <div class="text-secondary small"><code>{{ s.member.member_number }}</code></div>
+                    </td>
+                    <td><span class="badge bg-secondary-subtle text-light border px-2.5 py-1 fs-6">{{ s.shares_count }} hisa</span></td>
+                    <td><strong class="text-info fs-5">TZS {{ s.total_amount|floatformat:0 }}</strong></td>
+                    <td>
+                        <div><i class="fa-solid fa-credit-card text-secondary me-1"></i> {{ s.get_payment_method_display }}</div>
+                        <div class="text-secondary small">Ref: <code>{{ s.reference_code|default:"TASLIMU" }}</code></div>
+                    </td>
+                    <td class="text-secondary">{{ s.purchase_date }}</td>
+                    <td class="text-end">
+                        <form method="POST" action="{% url 'savings:shares_ledger' %}"
+                              data-confirm
+                              data-confirm-title="Futa Hisa?"
+                              data-confirm-text="Je, una uhakika unataka kufuta muamala huu wa hisa {{ s.shares_count }} za {{ s.member.full_name }}?"
+                              data-confirm-icon="warning"
+                              data-confirm-btn="<i class='fa-solid fa-trash-can me-1'></i> Ndio, Futa"
+                              data-confirm-color="#ef4444"
+                              class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_transaction">
+                            <input type="hidden" name="trans_id" value="{{ s.id }}">
+                            <button type="submit" class="btn btn-glass py-1 px-2.5 small text-danger" title="Futa Muamala">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-5 text-secondary">
+                        <i class="fa-solid fa-coins fs-1 text-secondary mb-2 d-block"></i>
+                        Hakuna miamala ya hisa iliyorekodiwa bado.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Record Shares Modal -->
+<div class="modal fade" id="recordSharesModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-3 text-white border-secondary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-coins text-info me-2"></i>Rekodi Ununuzi wa Hisa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'savings:shares_ledger' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="record_shares">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Mwanachama *</label>
+                        <select name="member_id" class="glass-input" required>
+                            {% for m in members %}
+                                <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Idadi ya Hisa *</label>
+                            <input type="number" name="shares_count" class="glass-input" value="1" min="1" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Bei ya Kila Hisa (TZS) *</label>
+                            <input type="number" name="unit_price" class="glass-input" value="10000" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Njia ya Malipo</label>
+                        <select name="payment_method" class="glass-input">
+                            <option value="MPESA">M-Pesa</option>
+                            <option value="TIGO_PESA">Tigo Pesa</option>
+                            <option value="AIRTEL">Airtel Money</option>
+                            <option value="CASH">Taslimu (Cash)</option>
+                            <option value="BANK">Benki (CRDB/NMB)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Namba ya Muamala / Reference</label>
+                        <input type="text" name="reference_code" class="glass-input" placeholder="mfano: QKJ99281JS">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Funga</button>
+                    <button type="submit" class="btn-glow-cyan">Hifadhi Hisa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

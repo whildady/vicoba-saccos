@@ -1,0 +1,133 @@
+{
+  "about": {
+    "group_name": "Umoja ni Nguvu VICOBA & SACCOS",
+    "registration_number": "TCDC/VICOBA/2024/0912",
+    "established_year": "2021",
+    "vision": "Kuwa kikundi kielelezo nchini Tanzania chenye ustawi imara wa kiuchumi na kijamii, kinachowawezesha wanachama wake wote kujitegemea na kukuza mitaji kupitia mifumo ya kisasa ya kidijitali.",
+    "mission": "Kukuza utamaduni wa kuweka akiba na hisa kwa nidhamu, kutoa mikopo nafuu na yenye tija kwa wanachama, na kuimarisha mshikamano wa kifedha na kijamii kwa uwazi na uaminifu wa hali ya juu.",
+    "history": "Kikundi cha Umoja ni Nguvu VICOBA kilianzishwa mwaka 2021 kikiwa na wanachama waanzilishi 15 waliokuwa na lengo la kusaidiana kujiinua kiuchumi. Kupitia nidhamu ya uwekezaji na uaminifu, kikundi kimekua na kufikia mtaji mkubwa wa mamilioni ya shilingi, kikiwa na wanachama hai zaidi ya 50 na kutoa mikopo ya kibiashara, elimu, na maendeleo ya makazi. Mwaka 2024 kiliingia rasmi kwenye mfumo wa kisasa wa kidijitali wa KobaFlow OS.",
+    "core_values": [
+      {
+        "title": "Uaminifu & Uwazi",
+        "desc": "Kila shilingi ya mwanachama inarekodiwa kwa uwazi wa 100% bila ubadhirifu."
+      },
+      {
+        "title": "Mshikamano & Kusaidiana",
+        "desc": "Wanachama wanadhaminiana na kusaidiana wakati wa shida na maendeleo."
+      },
+      {
+        "title": "Nidhamu ya Kifedha",
+        "desc": "Kuweka akiba na kurejesha mikopo kwa wakati bila kuathiri mzunguko wa fedha wa kikundi."
+      },
+      {
+        "title": "Ujumuishi wa Kidijitali",
+        "desc": "Kutumia teknolojia ya kidijitali kuhakikisha kila mwanachama anafuatilia taarifa zake kwa uhuru popote alipo."
+      }
+    ],
+    "system_version": "KobaFlow Smart VICOBA & SACCOS OS v2.0",
+    "powered_by": "Python 3.14 & Django Core Financial Engine"
+  },
+  "rules": [
+    {
+      "id": 1,
+      "category": "Uanachama na Kujiunga",
+      "icon": "fa-user-check",
+      "title": "Sifa za Kujiunga na Ada ya Uanachama",
+      "content": "Mwombaji lazima awe Mtanzania mwenye umri kuanzia miaka 18, mwenye akili timamu, na mdhaminiwa na wanachama wawili hai. Ada ya kiingilio ni TZS 20,000 isiyorejeshwa."
+    },
+    {
+      "id": 2,
+      "category": "Ununuzi wa Hisa & Akiba",
+      "icon": "fa-coins",
+      "title": "Kiwango cha Hisa na Bei ya Hisa",
+      "content": "Thamani ya hisa moja ni TZS 10,000. Kila mwanachama anapaswa kununua angalau hisa moja (1) na asizidi hisa tano (5) kwa kila mkutano wa mwezi. Akiba ya lazima ni TZS 10,000 kwa mwezi."
+    },
+    {
+      "id": 3,
+      "category": "Mikopo na Riba",
+      "icon": "fa-hand-holding-dollar",
+      "title": "Vigezo vya Kukopa na Riba ya Mkopo",
+      "content": "Mwanachama ana haki ya kukopa hadi mara tatu (3) ya thamani ya hisa zake baada ya miezi 3 ya kujiunga. Riba ya mkopo ni 10% kwa mkopo wa miezi 3, na 12% kwa mkopo wa miezi 6 kwa njia ya kupungua (reducing balance)."
+    },
+    {
+      "id": 4,
+      "category": "Wadhamini wa Mikopo",
+      "icon": "fa-handshake-angle",
+      "title": "Wajibu wa Wadhamini",
+      "content": "Kila mkopo lazima udhaminiwe na wanachama angalau wawili (2) ambao jumla ya hisa zao huru inatosheleza thamani ya mkopo. Mkopaji asipolipa, wadhamini wanawajibika kisheria kurejesha deni kupitia hisa zao."
+    },
+    {
+      "id": 5,
+      "category": "Faini na Nidhamu",
+      "icon": "fa-triangle-exclamation",
+      "title": "Faini za Ucheleweshaji wa Marejesho na Mikutano",
+      "content": "Kuchelewa mkutano bila taarifa ni faini ya TZS 2,000. Kutohudhuria ni TZS 5,000. Kuchelewa kurejesha mkopo tarehe husika kunatozwa faini ya 5% ya rejesho lililochelewa kwa kila mwezi."
+    },
+    {
+      "id": 6,
+      "category": "Mfuko wa Jamii",
+      "icon": "fa-hand-holding-heart",
+      "title": "Mchango na Misaada ya Jamii (Social Fund)",
+      "content": "Kila mwanachama huchangia TZS 5,000 kila mwezi kwa ajili ya Mfuko wa Jamii. Mfuko huu hutoa mkono wa pole kwa msiba wa mwanafamilia wa karibu (TZS 100,000) au msaada wa matibabu ya dharura."
+    },
+    {
+      "id": 7,
+      "category": "Gawio la Faida",
+      "icon": "fa-chart-pie",
+      "title": "Mgawanyo wa Gawio (Dividends)",
+      "content": "Mwishoni mwa mzunguko wa mwaka (miezi 12), faida yote inayotokana na riba za mikopo na faini hugawanywa kwa wanachama kulingana na idadi ya hisa ambazo kila mwanachama anamiliki."
+    }
+  ],
+  "support": {
+    "contacts": {
+      "phone": "+255 754 123 456",
+      "alt_phone": "+255 655 789 012",
+      "whatsapp": "+255 754 123 456",
+      "email": "msaada@kobaflow-vicoba.co.tz",
+      "office_location": "Mtaa wa Amani, Ghorofa ya 2, Dar es Salaam / Dodoma",
+      "meeting_schedule": "Kila Jumapili ya Kwanza ya Mwezi, Saa 8:00 Mchana"
+    },
+    "leaders": [
+      {
+        "role": "Mwenyekiti",
+        "name": "Jimmy John",
+        "phone": "+255 753 207 386",
+        "email": "whildady014@gmail.com"
+      },
+      {
+        "role": "Katibu",
+        "name": "Jimson John",
+        "phone": "+255 754 000 004",
+        "email": "jimsonjohn014@gmail.com"
+      },
+      {
+        "role": "Mweka Hazina",
+        "name": "seth mgaya",
+        "phone": "+255 616 448 070",
+        "email": "hazina@kobaflow.co.tz"
+      }
+    ],
+    "faqs": [
+      {
+        "id": 1,
+        "q": "Je, ninaweza kutoa akiba au hisa zangu kabla ya mwaka kuisha?",
+        "a": "Hisa haziwezi kutolewa hadi mwisho wa mzunguko wa mwaka ili kutovunja ukwasi wa mikopo. Mwanachama anayejitoa ghafla atalipwa hisa zake ndani ya siku 30 baada ya kukatwa madeni au dhamana zote."
+      },
+      {
+        "id": 2,
+        "q": "Inachukua muda gani mkopo kuidhinishwa?",
+        "a": "Maombi ya mkopo yanapitiwa na Katibu ndani ya masaa 24, na kisha yanaidhinishwa na Mwenyekiti kwenye kikao au kupitia mfumo ndani ya siku 1 hadi 3."
+      },
+      {
+        "id": 3,
+        "q": "Nifanye nini nikisahau nenosiri la akaunti yangu?",
+        "a": "Wasiliana na Katibu au Msimamizi wa Mfumo (Admin) kupitia namba za msaada hapo juu ili akuwekee nenosiri jipya la muda."
+      },
+      {
+        "id": 4,
+        "q": "Je, naweza kuwa mdhamini wa watu wangapi kwa wakati mmoja?",
+        "a": "Mwanachama anaweza kudhamini mikopo mingi mradi jumla ya mikopo aliyodhamini haizidi thamani halisi ya hisa zake huru zilizopo kwenye kikundi."
+      }
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Akiba Zangu | Akaunti ya Mwanachama{% endblock %}
+{% block page_title %}Usimamizi wa Akiba Zangu (My Savings Portfolio){% endblock %}
+
+{% block content %}
+<!-- Top Header Section with Back Button -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div>
+            <h1 class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                <i class="fa-solid fa-piggy-bank text-success me-2"></i>Akiba na Michango Yangu
+            </h1>
+            <p class="text-secondary small mb-0">
+                Fuatilia salio la akiba za lazima na hiari, na weka amana mpya kwenye akaunti yako
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Metrics Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="glass-card p-3 d-flex align-items-center gap-3">
+            <div class="rounded-4 p-3 d-flex align-items-center justify-content-center" style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); width: 56px; height: 56px;">
+                <i class="fa-solid fa-piggy-bank text-success fs-4"></i>
+            </div>
+            <div>
+                <div class="text-secondary small fw-bold text-uppercase">Jumla ya Akiba Zangu</div>
+                <div class="h3 fw-bold text-white mb-0">TZS {{ total_savings_val|floatformat:0 }}</div>
+                <div class="text-success small" style="font-size: 11px;">Akiba ya Lazima na ya Hiari</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="glass-card p-3 d-flex align-items-center gap-3">
+            <div class="rounded-4 p-3 d-flex align-items-center justify-content-center" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); width: 56px; height: 56px;">
+                <i class="fa-solid fa-hand-holding-heart text-warning fs-4"></i>
+            </div>
+            <div>
+                <div class="text-secondary small fw-bold text-uppercase">Mfuko wa Jamii (Welfare)</div>
+                <div class="h3 fw-bold text-white mb-0">TZS {{ total_social_val|floatformat:0 }}</div>
+                <div class="text-warning small" style="font-size: 11px;">Mchango wa dharura & jamii</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Savings Table -->
+<div class="glass-card p-4 mb-4">
+    <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-clock-rotate-left text-success"></i> Historia ya Amana za Akiba
+    </h5>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+            <thead>
+                <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <th>Tarehe ya Kuweka</th>
+                    <th>Kiasi Kilichowekwa (TZS)</th>
+                    <th>Aina ya Akiba</th>
+                    <th>Njia ya Malipo & Kumbukumbu</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sv in savings_list %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <td class="text-secondary">{{ sv.deposit_date }}</td>
+                    <td><strong class="text-success fs-6">TZS {{ sv.amount|floatformat:0 }}</strong></td>
+                    <td><span class="role-pill role-secretary">{{ sv.get_savings_type_display }}</span></td>
+                    <td>
+                        <div><i class="fa-solid fa-receipt text-secondary me-1"></i> {{ sv.get_payment_method_display }}</div>
+                        <div class="text-secondary small">Ref: <code>{{ sv.reference_code|default:"TASLIMU" }}</code></div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-secondary">Bado hujaweka amana yoyote ya akiba.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Social Fund Table -->
+<div class="glass-card p-4">
+    <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+        <i class="fa-solid fa-hand-holding-heart text-warning"></i> Michango ya Mfuko wa Jamii (Jamii Fund)
+    </h5>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+            <thead>
+                <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <th>Tarehe ya Mchango</th>
+                    <th>Kiasi (TZS)</th>
+                    <th>Aina ya Mchango</th>
+                    <th>Njia ya Malipo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for sf in social_list %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <td class="text-secondary">{{ sf.contribution_date }}</td>
+                    <td><strong class="text-warning fs-6">TZS {{ sf.amount|floatformat:0 }}</strong></td>
+                    <td>{{ sf.notes|default:'Mchango wa kawaida wa mwezi' }}</td>
+                    <td>{{ sf.get_payment_method_display }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-4 text-secondary">Hakuna michango ya mfuko wa jamii bado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

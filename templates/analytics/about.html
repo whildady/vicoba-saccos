@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block title %}Kuhusu Sisi & Mfumo | KobaFlow VICOBA{% endblock %}
+{% block page_title %}Kuhusu Sisi & Mfumo (About VICOBA){% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Header Section with Back Button -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+                <h1 class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    <i class="fa-solid fa-circle-info text-info me-2"></i>Kuhusu Sisi & Mfumo wa VICOBA
+                </h1>
+                <p class="text-secondary small mb-0">
+                    Historia, Dira, Dhima, na Maadili Makuu ya Uendeshaji wa Kikundi chetu
+                </p>
+            </div>
+        </div>
+
+        {% if is_admin %}
+            <div>
+                <button type="button" class="btn btn-glow-cyan py-2 px-3.5 small" data-bs-toggle="modal" data-bs-target="#editAboutModal">
+                    <i class="fa-solid fa-pen-to-square me-1"></i> Hariri Kuhusu Sisi (Admin)
+                </button>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- 1. Hero Identity Banner -->
+    <div class="glass-card p-4 p-md-5 mb-4 position-relative overflow-hidden" style="border: 1px solid rgba(56, 189, 248, 0.25); background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.7) 100%);">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-8">
+                <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+                    <span class="badge rounded-pill bg-info-subtle text-info border border-info-subtle px-3 py-1" style="font-size: 11px;">
+                        <i class="fa-solid fa-shield-check me-1"></i> Usajili Rasmi: {{ about.registration_number }}
+                    </span>
+                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-1" style="font-size: 11px;">
+                        <i class="fa-solid fa-calendar-check me-1"></i> Tangu Mwaka {{ about.established_year }}
+                    </span>
+                </div>
+                <h2 class="display-6 fw-bold text-white mb-3" style="font-family: 'Outfit', sans-serif;">
+                    {{ about.group_name }}
+                </h2>
+                <p class="text-light opacity-75 lead fs-6 mb-4" style="line-height: 1.7;">
+                    {{ about.history }}
+                </p>
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+                    <div class="d-flex align-items-center gap-2 text-secondary small">
+                        <i class="fa-solid fa-microchip text-info fs-5"></i>
+                        <span>Mfumo: <strong class="text-white">{{ about.system_version }}</strong></span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 text-secondary small">
+                        <i class="fa-brands fa-python text-warning fs-5"></i>
+                        <span>Injini: <strong class="text-white">{{ about.powered_by }}</strong></span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center">
+                <div class="p-4 rounded-4 d-inline-block" style="background: rgba(30, 41, 59, 0.6); border: 1px solid var(--border-glass); box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+                    <div class="brand-icon mx-auto mb-3" style="width: 72px; height: 72px; border-radius: 20px; font-size: 32px;">
+                        <i class="fa-solid fa-hand-holding-dollar text-info"></i>
+                    </div>
+                    <h5 class="text-white fw-bold mb-1">KobaFlow Smart OS</h5>
+                    <div class="text-secondary small">VICOBA & SACCOS 2.0</div>
+                    <div class="badge bg-success-subtle text-success border border-success mt-2 py-1 px-2.5">
+                        <i class="fa-solid fa-circle me-1" style="font-size: 8px;"></i> Live Financial System
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Dira (Vision) & Dhima (Mission) Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100" style="border-top: 4px solid var(--glow-cyan);">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-3 p-2.5 text-info" style="background: rgba(56, 189, 248, 0.15);">
+                        <i class="fa-solid fa-eye fs-4"></i>
+                    </div>
+                    <h4 class="text-white fw-bold mb-0" style="font-family: 'Outfit', sans-serif;">Dira Yetu (Vision)</h4>
+                </div>
+                <p class="text-secondary mb-0" style="font-size: 14px; line-height: 1.7;">
+                    {{ about.vision }}
+                </p>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="glass-card p-4 h-100" style="border-top: 4px solid var(--glow-emerald);">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-3 p-2.5 text-success" style="background: rgba(16, 185, 129, 0.15);">
+                        <i class="fa-solid fa-bullseye fs-4"></i>
+                    </div>
+                    <h4 class="text-white fw-bold mb-0" style="font-family: 'Outfit', sans-serif;">Dhima Yetu (Mission)</h4>
+                </div>
+                <p class="text-secondary mb-0" style="font-size: 14px; line-height: 1.7;">
+                    {{ about.mission }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Maadili Makuu (Core Values) -->
+    <div class="glass-card p-4 mb-4">
+        <h4 class="text-white fw-bold mb-3" style="font-family: 'Outfit', sans-serif;">
+            <i class="fa-solid fa-gem text-warning me-2"></i>Maadili Makuu ya Kikundi (Core Values)
+        </h4>
+        <div class="row g-3">
+            {% for val in about.core_values %}
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <div class="p-3 rounded-3 h-100" style="background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(255, 255, 255, 0.06);">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-info fw-bold">
+                            <i class="fa-solid fa-check-circle"></i>
+                            <span>{{ val.title }}</span>
+                        </div>
+                        <div class="text-secondary small" style="line-height: 1.5;">
+                            {{ val.desc }}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+{% if is_admin %}
+<!-- ==================== EDIT ABOUT MODAL (ADMIN ONLY) ==================== -->
+<div class="modal fade" id="editAboutModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass-card border-glass p-3">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-white d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-info"></i> Hariri Taarifa za Kikundi na Mfumo
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'analytics:about' %}">
+                {% csrf_token %}
+                <div class="modal-body py-3">
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label text-secondary small fw-bold">Jina Rasmi la Kikundi</label>
+                            <input type="text" name="group_name" class="glass-input" value="{{ about.group_name }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary small fw-bold">Namba ya Usajili</label>
+                            <input type="text" name="registration_number" class="glass-input" value="{{ about.registration_number }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-secondary small fw-bold">Mwaka wa Kuanzishwa</label>
+                            <input type="text" name="established_year" class="glass-input" value="{{ about.established_year }}" required>
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label text-secondary small fw-bold">Historia Fupi ya Kikundi</label>
+                            <textarea name="history" class="glass-input" rows="3" required>{{ about.history }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-bold">Dira Yetu (Vision)</label>
+                            <textarea name="vision" class="glass-input" rows="3" required>{{ about.vision }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-bold">Dhima Yetu (Mission)</label>
+                            <textarea name="mission" class="glass-input" rows="3" required>{{ about.mission }}</textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-glass px-4" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-glow-cyan px-4">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Hifadhi Mabadiliko
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

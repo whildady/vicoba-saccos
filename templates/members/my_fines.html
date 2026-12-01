@@ -1,0 +1,382 @@
+{% extends 'base.html' %}
+
+{% block title %}Faini na Adhabu Zangu | KobaFlow VICOBA{% endblock %}
+{% block page_title %}Usimamizi wa Faini na Nidhamu (My Fines & Penalties){% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Top Header Section with Back Button -->
+    <div class="glass-card p-4 mb-4 position-relative overflow-hidden" style="border-left: 4px solid #ef4444 !important;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='{% url 'members:my_account' %}'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div>
+                    <span class="role-pill role-member mb-2"><i class="fa-solid fa-id-card"></i> {{ member.member_number }} &bull; {{ member.get_role_display }}</span>
+                    <h2 class="fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                        <i class="fa-solid fa-gavel text-danger me-2"></i>Faini na Adhabu Zangu
+                    </h2>
+                    <p class="text-secondary small mb-0">
+                        Kagua faini za kinidhamu za kikaoni, thibitisha hali ya malipo, na ripoti muamala wa malipo yako moja kwa moja.
+                    </p>
+                </div>
+            </div>
+            {% if unpaid_count > 0 %}
+            <div>
+                <button type="button" class="btn btn-danger text-white rounded-pill px-3.5 py-2 fw-bold shadow-lg" data-bs-toggle="modal" data-bs-target="#payFineDirectModal">
+                    <i class="fa-solid fa-receipt me-1"></i> Lipa / Ripoti Faini Sasa
+                </button>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Red Alert Banner if User Has Unpaid Fines -->
+    {% if unpaid_count > 0 %}
+    <div class="glass-card p-3.5 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" 
+         style="background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(185, 28, 28, 0.32)); border: 1px solid rgba(239, 68, 68, 0.45); border-left: 5px solid #ef4444 !important;">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle p-2.5 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 48px; height: 48px; background: rgba(239, 68, 68, 0.28); color: #f87171; font-size: 22px;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h6 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                    Tahadhari ya Faini Zinazodaiwa
+                    <span class="badge bg-danger text-white rounded-pill small">{{ unpaid_count }} Inadaiwa</span>
+                </h6>
+                <div class="text-secondary small mt-0.5">
+                    Unadaiwa jumla ya <strong class="text-white">TZS {{ total_unpaid_amount|floatformat:0 }}</strong> ya faini za kikaoni. Tafadhali fanya malipo na uweke namba ya muamala ili Hazina na Katibu wathibitishe.
+                </div>
+            </div>
+        </div>
+        <button type="button" class="btn btn-danger text-white px-3.5 py-2 rounded-pill fw-bold text-nowrap" data-bs-toggle="modal" data-bs-target="#payFineDirectModal">
+            <i class="fa-solid fa-money-bill-transfer me-1"></i> Wasilisha Malipo &rarr;
+        </button>
+    </div>
+    {% endif %}
+
+    <!-- 4 Summary KPI Cards -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Faini Zinazodaiwa -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card p-4 h-100" style="border-bottom: 3px solid #ef4444 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary small fw-bold text-uppercase">Zinazodaiwa (Unpaid)</span>
+                    <div class="rounded-3 p-2" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;"><i class="fa-solid fa-hand-holding-dollar fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-danger mb-1" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ total_unpaid_amount|floatformat:0 }}
+                </div>
+                <div class="text-secondary small">
+                    <span class="text-danger fw-bold">{{ unpaid_count }} Faini</span> zinasubiri malipo
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Faini Zilizolipwa -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card p-4 h-100" style="border-bottom: 3px solid #10b981 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary small fw-bold text-uppercase">Zilizolipwa (Settled)</span>
+                    <div class="rounded-3 p-2" style="background: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fa-solid fa-circle-check fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-success mb-1" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ total_paid_amount|floatformat:0 }}
+                </div>
+                <div class="text-secondary small">
+                    <span class="text-success fw-bold">{{ paid_fines.count }} Faini</span> zimeshalipwa kikamilifu
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Jumla ya Faini Zote -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card p-4 h-100" style="border-bottom: 3px solid #38bdf8 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary small fw-bold text-uppercase">Jumla ya Faini Zote</span>
+                    <div class="rounded-3 p-2" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;"><i class="fa-solid fa-gavel fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    {{ total_fines_count }}
+                </div>
+                <div class="text-secondary small">
+                    Kiasi Chote: <strong class="text-info">TZS {{ total_unpaid_amount|add:total_paid_amount|floatformat:0 }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Kiwango cha Nidhamu -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card p-4 h-100" style="border-bottom: 3px solid {% if discipline_badge == 'success' %}#10b981{% elif discipline_badge == 'warning' %}#f59e0b{% else %}#ef4444{% endif %} !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary small fw-bold text-uppercase">Alama ya Nidhamu</span>
+                    <div class="rounded-3 p-2" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fa-solid fa-scale-balanced fs-5"></i></div>
+                </div>
+                <div class="d-flex align-items-baseline gap-2 mb-2">
+                    <div class="h2 fw-bold text-white mb-0" style="font-family: 'Outfit', sans-serif;">
+                        {{ discipline_percent }}%
+                    </div>
+                </div>
+                <div class="progress mb-2" style="height: 6px; background: rgba(30, 41, 59, 0.8); border-radius: 10px;">
+                    <div class="progress-bar bg-{{ discipline_badge }}" style="width: {{ discipline_percent }}%;"></div>
+                </div>
+                <span class="role-pill bg-{{ discipline_badge }}-subtle text-{{ discipline_badge }} border border-{{ discipline_badge }}">
+                    {{ discipline_status }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Navigation Tabs: Unpaid vs Paid History -->
+    <div class="glass-card p-4 mb-4">
+        <ul class="nav nav-pills gap-2 mb-4" id="finesTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active rounded-pill px-4 btn-glass" id="tab-unpaid-btn" data-bs-toggle="pill" data-bs-target="#tab-unpaid" type="button" role="tab">
+                    <i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Faini Zinazodaiwa ({{ unpaid_count }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4 btn-glass" id="tab-paid-btn" data-bs-toggle="pill" data-bs-target="#tab-paid" type="button" role="tab">
+                    <i class="fa-solid fa-receipt text-success me-2"></i>Historia ya Zilizolipwa ({{ paid_fines.count }})
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="finesTabContent">
+            <!-- 1. Unpaid Fines Table -->
+            <div class="tab-pane fade show active" id="tab-unpaid" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th>Kosa / Sababu ya Faini</th>
+                                <th>Kiasi (TZS)</th>
+                                <th>Tarehe ya Kutozwa</th>
+                                <th>Aliyetoza</th>
+                                <th>Hali</th>
+                                <th class="text-end">Kitendo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in unpaid_fines %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td>
+                                    <div class="fw-bold text-white fs-6">{{ f.get_category_display }}</div>
+                                    {% if f.notes %}
+                                        <div class="text-secondary small mt-0.5"><i class="fa-solid fa-circle-info text-info me-1"></i>{{ f.notes }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <strong class="text-danger fs-5">TZS {{ f.amount|floatformat:0 }}</strong>
+                                </td>
+                                <td class="text-secondary">
+                                    <i class="fa-regular fa-calendar me-1"></i>{{ f.fine_date }}
+                                </td>
+                                <td>
+                                    {% if f.issued_by %}
+                                        <span class="role-pill role-secretary">{{ f.issued_by.full_name }} ({{ f.issued_by.get_role_display }})</span>
+                                    {% else %}
+                                        <span class="role-pill role-chairperson">Uongozi Mkuu</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-danger-subtle text-danger border border-danger px-2.5 py-1">
+                                        <i class="fa-solid fa-hourglass-half me-1"></i>Inadaiwa
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-danger rounded-pill px-3 py-1.5 fw-bold shadow-sm"
+                                            onclick="openPayModalForFine({{ f.id }}, '{{ f.get_category_display|escapejs }}', '{{ f.amount|floatformat:0 }}')">
+                                        <i class="fa-solid fa-receipt me-1"></i> Lipa / Ripoti
+                                    </button>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-secondary">
+                                    <i class="fa-solid fa-circle-check fa-3x text-success mb-3 opacity-50"></i>
+                                    <h5 class="text-white fw-bold">Hongera! Huna Faini Yoyote Inayodaiwa</h5>
+                                    <p class="text-secondary small mb-0">Nidhamu yako kikaoni na kwenye kikundi iko safi kabisa.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. Paid Fines Table -->
+            <div class="tab-pane fade" id="tab-paid" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th>Kosa Lililolipiwa</th>
+                                <th>Kiasi Kilicholipwa</th>
+                                <th>Tarehe ya Malipo</th>
+                                <th>Njia ya Malipo</th>
+                                <th>Kumbukumbu ya Muamala</th>
+                                <th class="text-end">Hali</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pf in paid_fines %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td>
+                                    <div class="fw-bold text-white">{{ pf.get_category_display }}</div>
+                                    <div class="text-secondary small">Ilitozwa: {{ pf.fine_date }}</div>
+                                </td>
+                                <td>
+                                    <strong class="text-success fs-6">TZS {{ pf.amount|floatformat:0 }}</strong>
+                                </td>
+                                <td class="text-secondary">
+                                    <i class="fa-regular fa-calendar-check text-success me-1"></i>{{ pf.payment_date|default:pf.fine_date }}
+                                </td>
+                                <td>
+                                    <span class="role-pill role-treasurer">
+                                        <i class="fa-solid fa-money-bill-wave me-1"></i>{{ pf.get_payment_method_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if pf.reference_code %}
+                                        <code class="text-info bg-dark px-2 py-1 rounded">{{ pf.reference_code }}</code>
+                                    {% else %}
+                                        <span class="text-secondary small">Fedha Taslimu (Hazina)</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <span class="badge bg-success-subtle text-success border border-success px-2.5 py-1">
+                                        <i class="fa-solid fa-check-double me-1"></i>Imethibitishwa
+                                    </span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center py-5 text-secondary">
+                                    <i class="fa-regular fa-clipboard fa-3x text-secondary mb-3 opacity-40"></i>
+                                    <h6 class="text-white fw-bold">Hakuna Kumbukumbu za Faini Zilizolipwa</h6>
+                                    <p class="text-secondary small mb-0">Hujawahi kulipa faini yoyote huko nyuma.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instruction Card: Jinsi ya Kulipa Faini -->
+    <div class="glass-card p-4">
+        <h6 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-circle-question text-info"></i> Mwongozo wa Ulipaji wa Faini na Nidhamu
+        </h6>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 h-100" style="background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(255,255,255,0.06);">
+                    <div class="text-info fw-bold small mb-1"><i class="fa-solid fa-mobile-screen-button me-1.5"></i>1. Malipo ya Simu (M-Pesa / Mixx / Airtel)</div>
+                    <p class="text-secondary small mb-0">Tuma kiasi cha faini kwenye namba ya kikundi au Mweka Hazina, kisha hifadhi namba ya muamala (Reference ID) na uweke hapa.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 h-100" style="background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(255,255,255,0.06);">
+                    <div class="text-success fw-bold small mb-1"><i class="fa-solid fa-handshake me-1.5"></i>2. Malipo Kikaoni (Fedha Taslimu)</div>
+                    <p class="text-secondary small mb-0">Unaweza kuwasilisha fedha taslimu moja kwa moja kwa Mweka Hazina wakati wa kikao na ataithibitisha papo hapo mfumoni.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3 rounded-3 h-100" style="background: rgba(30, 41, 59, 0.45); border: 1px solid rgba(255,255,255,0.06);">
+                    <div class="text-warning fw-bold small mb-1"><i class="fa-solid fa-shield-halved me-1.5"></i>3. Faida ya Faini VICOBA</div>
+                    <p class="text-secondary small mb-0">Mapato yote ya faini yanaingia kwenye mfuko mkuu wa faida ya kikundi na yanagawanywa mwisho wa mzunguko (Kuvunja Kibubu).</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== PAY / REPORT FINE MODAL ==================== -->
+<div class="modal fade" id="payFineDirectModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-4 text-white border-secondary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-receipt text-danger me-2"></i>Lipa / Ripoti Malipo ya Faini
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'members:my_fines' %}"
+                  data-confirm
+                  data-confirm-title="Thibitisha Malipo ya Faini?"
+                  data-confirm-text="Je, unathibitisha kuwa umefanya malipo haya na kuwasilisha taarifa sahihi kwa uongozi?"
+                  data-confirm-icon="question"
+                  data-confirm-btn="Ndio, Wasilisha Malipo"
+                  data-confirm-color="#10b981">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="pay_fine">
+                
+                <div class="modal-body">
+                    <!-- Fine Selection -->
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Chagua Faini Unayolipa *</label>
+                        <select name="fine_id" id="modalFineSelect" class="glass-input" required>
+                            {% for uf in unpaid_fines %}
+                                <option value="{{ uf.id }}">
+                                    {{ uf.get_category_display }} - TZS {{ uf.amount|floatformat:0 }} ({{ uf.fine_date }})
+                                </option>
+                            {% empty %}
+                                <option value="" disabled selected>Huna faini yoyote inayodaiwa</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Njia ya Malipo Uliyotumia *</label>
+                        <select name="payment_method" class="glass-input" required>
+                            <option value="MPESA" selected>M-Pesa (Vodacom)</option>
+                            <option value="TIGO_PESA">Tigo Pesa / Mixx (Yas)</option>
+                            <option value="AIRTEL">Airtel Money</option>
+                            <option value="HALOPESA">HaloPesa</option>
+                            <option value="BANK">Benki (NMB / CRDB / NBC)</option>
+                            <option value="CASH">Fedha Taslimu (Hazina Kikaoni)</option>
+                        </select>
+                    </div>
+
+                    <!-- Reference Code -->
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-semibold">Kumbukumbu ya Muamala (Reference / Transaction ID) *</label>
+                        <input type="text" name="reference_code" class="glass-input" placeholder="mfano: QK8927891JS au Namba ya Risiti" required>
+                        <div class="text-secondary small mt-1" style="font-size: 11px;">
+                            Weka namba ya muamala wa SMS ya simu au namba ya risiti ya kikaoni ili kuthibitisha.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass py-2 px-3 small" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 py-2 fw-bold">
+                        <i class="fa-solid fa-check-double me-1"></i> Wasilisha Uthibitisho wa Malipo
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+function openPayModalForFine(fineId, categoryName, amountStr) {
+    const select = document.getElementById('modalFineSelect');
+    if (select) {
+        select.value = fineId;
+    }
+    const modalEl = document.getElementById('payFineDirectModal');
+    if (modalEl) {
+        const modal = new bootstrap.Modal(modalEl);
+        modal.show();
+    }
+}
+</script>
+{% endblock %}
+{% endblock %}

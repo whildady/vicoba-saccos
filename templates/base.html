@@ -1,0 +1,1380 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}KobaFlow | Smart VICOBA & SACCOS System{% endblock %}</title>
+    <!-- KobaFlow Modern Fintech Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="alternate icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    <link rel="alternate icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/favicon.svg' %}">
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- KobaFlow Bilingual Translation Engine -->
+    <script src="{% static 'js/koba_i18n.js' %}"></script>
+    <script>
+        // Apply user-specific Color Palette strictly from server (strict per-user isolation)
+        (function() {
+            try {
+                // Clear any legacy browser-wide palette that leaked across accounts
+                localStorage.removeItem('koba_palette');
+
+                {% if system_palette and system_palette.primary %}
+                    document.documentElement.style.setProperty('--glow-cyan', '{{ system_palette.primary }}');
+                    document.documentElement.style.setProperty('--glow-indigo', '{{ system_palette.secondary }}');
+                {% else %}
+                    document.documentElement.style.setProperty('--glow-cyan', '#38bdf8');
+                    document.documentElement.style.setProperty('--glow-indigo', '#6366f1');
+                {% endif %}
+            } catch(e) {}
+        })();
+    </script>
+    
+    <style>
+        :root {
+            --bg-dark: #060a17;
+            --bg-sidebar: rgba(11, 19, 41, 0.92);
+            --bg-card: rgba(15, 23, 42, 0.75);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --glow-cyan: #38bdf8;
+            --glow-indigo: #6366f1;
+            --glow-emerald: #10b981;
+            --glow-amber: #f59e0b;
+            --text-primary: #ffffff;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --sidebar-width: 270px;
+        }
+
+        html {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.4) rgba(6, 10, 23, 0.7);
+            scroll-behavior: smooth;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.35) transparent;
+        }
+
+        /* ==================== ULTRA-MODERN FINTECH SCROLLBAR ==================== */
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(6, 10, 23, 0.6);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.35), rgba(99, 102, 241, 0.35));
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #38bdf8, #6366f1);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
+        }
+
+        ::-webkit-scrollbar-thumb:active {
+            background: #38bdf8;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        /* Remove default Windows retro arrow buttons completely */
+        ::-webkit-scrollbar-button {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+        /* Fixed: NO display: flex on body to prevent horizontal expansion & clipping */
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        /* Ambient Glowing Background Lights */
+        .ambient-glow-1 {
+            position: fixed;
+            width: 700px;
+            height: 700px;
+            top: -200px;
+            left: 20%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.22) 0%, rgba(14, 165, 233, 0.08) 40%, transparent 70%);
+            filter: blur(120px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            bottom: -150px;
+            right: 10%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.16) 0%, transparent 70%);
+            filter: blur(120px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ==================== MODERN GLASS SIDEBAR ==================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed !important;
+            top: 0;
+            left: 0;
+            background: var(--bg-sidebar);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border-right: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px 16px;
+            z-index: 1040;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 6px 16px;
+            border-bottom: 1px solid var(--border-glass);
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(56, 189, 248, 0.4);
+            flex-shrink: 0;
+        }
+
+        .brand-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #ffffff;
+        }
+
+        .brand-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.5px;
+        }
+
+        /* User Profile Widget in Sidebar */
+        .sidebar-user-card {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid var(--border-glass);
+            border-radius: 18px;
+            padding: 12px 14px;
+            margin: 16px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(99, 102, 241, 0.25));
+            border: 2px solid var(--glow-cyan);
+            color: var(--glow-cyan);
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            overflow: hidden;
+            flex-grow: 1;
+        }
+
+        .user-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-top: 2px;
+        }
+        .role-chairperson { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+        .role-treasurer { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
+        .role-secretary { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); }
+        .role-member { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; border: 1px solid rgba(99, 102, 241, 0.35); }
+
+        /* Sidebar Navigation Menu */
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-grow: 1;
+        }
+
+        .menu-category-label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 10px 12px 4px;
+        }
+
+        .nav-item-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            transition: all 0.25s ease;
+            border: 1px solid transparent;
+        }
+
+        .nav-item-link i {
+            font-size: 15px;
+            width: 18px;
+            text-align: center;
+        }
+
+        .nav-item-link:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.08);
+            transform: translateX(3px);
+        }
+
+        .nav-item-link.active {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(99, 102, 241, 0.18));
+            border-color: rgba(56, 189, 248, 0.4);
+            box-shadow: 0 4px 15px -3px rgba(56, 189, 248, 0.25);
+        }
+
+        .nav-item-link.active i {
+            color: var(--glow-cyan);
+            transform: scale(1.1);
+        }
+
+        /* Sidebar Bottom Actions */
+        .sidebar-footer {
+            padding-top: 14px;
+            border-top: 1px solid var(--border-glass);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-role-switch {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border-glass);
+            color: #cbd5e1;
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-role-switch:hover {
+            background: rgba(51, 65, 85, 0.8);
+            color: #ffffff;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            color: #fca5a5;
+            padding: 9px 12px;
+            border-radius: 12px;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.25);
+            color: #ffffff;
+        }
+
+        /* ==================== MAIN CONTENT AREA ==================== */
+        /* Fixed: Exact calculation so right edge is NEVER cut off */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            width: calc(100% - var(--sidebar-width));
+            max-width: calc(100% - var(--sidebar-width));
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+
+        /* Fixed: High-Z-Index & Crystal Clarity for All Modals (Never obscured by backdrop) */
+        .modal-backdrop {
+            z-index: 1050 !important;
+            background: rgba(3, 7, 18, 0.78) !important;
+            backdrop-filter: blur(10px) !important;
+            -webkit-backdrop-filter: blur(10px) !important;
+        }
+
+        .modal {
+            z-index: 1060 !important;
+        }
+
+        .modal-dialog {
+            z-index: 1065 !important;
+            position: relative;
+            pointer-events: auto !important;
+        }
+
+        .modal-content.glass-card {
+            background: #0f172a !important; /* Solid dark obsidian background so it's never washed out or shadowed */
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            border-radius: 26px !important;
+            box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.95),
+                        0 0 50px -10px rgba(56, 189, 248, 0.3) !important;
+        }
+
+        /* Top Header Navbar */
+        .top-navbar {
+            background: rgba(11, 19, 41, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .btn-mobile-toggle {
+            display: none;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-glass);
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+        }
+
+        .breadcrumb-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 19px;
+            font-weight: 700;
+            color: #ffffff;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .content-body {
+            padding: 24px 28px;
+            flex-grow: 1;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Generic Glass Cards */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            border: 1px solid var(--border-glass);
+            border-radius: 22px;
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.5),
+                        0 0 30px -10px rgba(56, 189, 248, 0.06);
+        }
+
+        /* Glow Gradient Button */
+        .btn-glow-cyan {
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            border: none;
+            border-radius: 20px;
+            padding: 9px 20px;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 700;
+            box-shadow: 0 8px 20px -4px rgba(56, 189, 248, 0.4);
+            transition: all 0.25s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-glow-cyan:hover {
+            background: linear-gradient(135deg, #53c8fb 0%, #7579f3 100%);
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -4px rgba(56, 189, 248, 0.6);
+        }
+
+        .btn-glass {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 9px 18px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.25s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-glass:hover {
+            background: rgba(51, 65, 85, 0.8);
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        /* Modern Universal Back Button Pill */
+        .btn-back-pill {
+            width: 42px;
+            height: 42px;
+            border-radius: 14px;
+            border: 1px solid var(--border-glass);
+            background: rgba(30, 41, 59, 0.65);
+            color: var(--glow-cyan);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .btn-back-pill:hover {
+            background: rgba(56, 189, 248, 0.18);
+            color: #ffffff;
+            border-color: var(--glow-cyan);
+            transform: translateX(-3px);
+            box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+        }
+
+        /* Form Inputs */
+        .glass-input {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 12px 16px;
+            color: #ffffff;
+            font-size: 13.5px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .glass-input:focus {
+            border-color: var(--glow-cyan);
+            background: rgba(30, 41, 59, 0.95);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+            color: #ffffff;
+        }
+        .glass-input::placeholder {
+            color: #64748b;
+        }
+
+        /* Footer */
+        .footer-glass {
+            border-top: 1px solid var(--border-glass);
+            padding: 20px 28px;
+            margin-top: auto;
+            color: #64748b;
+            font-size: 12.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* ==================== MULTI-DEVICE RESPONSIVE PERFECTION ==================== */
+        /* Mobile Sidebar Backdrop Overlay */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(3, 7, 18, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 1038;
+            opacity: 0;
+            transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            pointer-events: none;
+        }
+
+        /* Responsive Tables */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 18px;
+        }
+        .table-responsive::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        /* Responsive Breakpoints & Device Adaptations */
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+                box-shadow: 0 0 50px rgba(0, 0, 0, 0.85);
+                z-index: 1045;
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .sidebar-backdrop.show {
+                display: block;
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .main-wrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            .btn-mobile-toggle {
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+            }
+            .content-body {
+                padding: 18px 16px;
+            }
+            .top-navbar {
+                padding: 12px 18px;
+            }
+            .breadcrumb-title {
+                font-size: 16.5px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .top-navbar {
+                padding: 10px 14px;
+                gap: 8px;
+            }
+            .breadcrumb-title {
+                font-size: 14.5px;
+                max-width: 160px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+            .content-body {
+                padding: 14px 10px;
+            }
+            .glass-card {
+                border-radius: 18px;
+                padding: 16px !important;
+            }
+            .footer-glass {
+                padding: 14px 16px;
+                flex-direction: column;
+                gap: 8px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .breadcrumb-title {
+                font-size: 13.5px;
+                max-width: 110px;
+            }
+            .top-navbar .btn-glass {
+                padding: 6px 9px !important;
+                font-size: 12px !important;
+                border-radius: 14px !important;
+            }
+            .top-navbar .btn-sm {
+                padding: 5px 9px !important;
+                font-size: 11px !important;
+            }
+            .table-responsive {
+                border-radius: 14px;
+                margin-bottom: 12px;
+            }
+            .swal2-popup {
+                width: 92% !important;
+                padding: 16px 12px !important;
+                border-radius: 20px !important;
+            }
+            .modal-dialog {
+                margin: 8px !important;
+                max-width: calc(100% - 16px) !important;
+            }
+            .modal-content.glass-card {
+                border-radius: 20px !important;
+            }
+        }
+
+        /* ==================== SWEETALERT2 CUSTOM THEME ==================== */
+        .swal2-popup {
+            background: #0d1526 !important;
+            border: 1px solid rgba(56, 189, 248, 0.18) !important;
+            border-radius: 24px !important;
+            color: #fff !important;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(56,189,248,0.08) !important;
+        }
+        .swal2-title {
+            color: #ffffff !important;
+            font-family: 'Outfit', sans-serif !important;
+            font-weight: 700 !important;
+            font-size: 1.3rem !important;
+        }
+        .swal2-html-container {
+            color: #94a3b8 !important;
+            font-size: 14px !important;
+        }
+        .swal2-confirm {
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%) !important;
+            border: none !important;
+            border-radius: 20px !important;
+            font-weight: 600 !important;
+            padding: 10px 24px !important;
+            box-shadow: 0 4px 16px rgba(56,189,248,0.3) !important;
+        }
+        .swal2-cancel {
+            background: rgba(30, 41, 59, 0.9) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 20px !important;
+            color: #94a3b8 !important;
+            font-weight: 600 !important;
+            padding: 10px 24px !important;
+        }
+        .swal2-cancel:hover {
+            background: rgba(51, 65, 85, 0.9) !important;
+            color: #fff !important;
+        }
+        .swal2-icon.swal2-warning { border-color: #f59e0b !important; color: #f59e0b !important; }
+        .swal2-icon.swal2-error { border-color: #ef4444 !important; color: #ef4444 !important; }
+        .swal2-icon.swal2-success { border-color: #10b981 !important; color: #10b981 !important; }
+        .swal2-icon.swal2-question { border-color: #6366f1 !important; color: #6366f1 !important; }
+        .swal2-icon.swal2-info { border-color: #38bdf8 !important; color: #38bdf8 !important; }
+        .swal2-icon.swal2-success [class^=swal2-success-line] { background: #10b981 !important; }
+        .swal2-icon.swal2-success .swal2-success-ring { border-color: rgba(16,185,129,0.3) !important; }
+        .swal2-timer-progress-bar { background: linear-gradient(90deg, #38bdf8, #6366f1) !important; }
+        /* Toast variant */
+        .swal2-toast { background: rgba(13, 21, 38, 0.97) !important; border: 1px solid rgba(56,189,248,0.2) !important; border-radius: 16px !important; }
+        .swal2-toast .swal2-title { font-size: 13.5px !important; color: #fff !important; }
+
+        /* Notification Bell Badge */
+        .notif-bell-wrap {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+        }
+        .notif-badge {
+            position: absolute;
+            top: -4px;
+            right: -6px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 10px;
+            padding: 1px 5px;
+            line-height: 1.4;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        /* ==================== HIGH-TECH LIGHT THEME OVERRIDES ==================== */
+        body.theme-light {
+            background-color: #f8fafc !important;
+            color: #0f172a !important;
+        }
+        body.theme-light .sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #e2e8f0 !important;
+        }
+        body.theme-light .brand-text {
+            color: #0f172a !important;
+        }
+        body.theme-light .sidebar-user-card {
+            background: #f1f5f9 !important;
+            border: 1px solid #e2e8f0 !important;
+        }
+        body.theme-light .user-name {
+            color: #0f172a !important;
+        }
+        body.theme-light .nav-item-link {
+            color: #475569 !important;
+        }
+        body.theme-light .nav-item-link:hover, body.theme-light .nav-item-link.active {
+            background: #f1f5f9 !important;
+            color: #0284c7 !important;
+        }
+        body.theme-light .top-navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-bottom: 1px solid #e2e8f0 !important;
+        }
+        body.theme-light .breadcrumb-title {
+            color: #0f172a !important;
+        }
+        body.theme-light .glass-card {
+            background: #ffffff !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05) !important;
+            color: #0f172a !important;
+        }
+        body.theme-light .glass-card .text-white {
+            color: #0f172a !important;
+        }
+        body.theme-light .glass-card .text-secondary {
+            color: #64748b !important;
+        }
+        body.theme-light .btn-glass {
+            background: #f1f5f9 !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        body.theme-light .glass-input {
+            background: #f8fafc !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        body.theme-light .glass-input:focus {
+            background: #ffffff !important;
+            border-color: #38bdf8 !important;
+            color: #0f172a !important;
+        }
+        body.theme-light .table-dark {
+            color: #0f172a !important;
+        }
+        body.theme-light .table-dark td, body.theme-light .table-dark th {
+            color: #0f172a !important;
+            border-color: #f1f5f9 !important;
+        }
+        body.theme-light .ambient-glow-1, body.theme-light .ambient-glow-2 {
+            opacity: 0.12;
+        }
+        body.theme-light .footer-glass {
+            border-top: 1px solid #e2e8f0 !important;
+            background: #ffffff !important;
+            color: #64748b !important;
+        }
+        body.theme-light .modal-content.glass-card {
+            background: #ffffff !important;
+            color: #0f172a !important;
+            border: 1px solid #cbd5e1 !important;
+        }
+        body.theme-light .swal2-popup {
+            background: #ffffff !important;
+            border: 1px solid #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        body.theme-light .swal2-title {
+            color: #0f172a !important;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- ==================== SIDEBAR ==================== -->
+    {% include 'includes/sidebar.html' %}
+
+    <!-- Mobile Drawer Dark Backdrop Overlay -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleSidebar()"></div>
+
+    <!-- ==================== MAIN CONTENT WRAPPER ==================== -->
+    <div class="main-wrapper">
+        <!-- Top Navigation Bar -->
+        {% include 'includes/top_navbar.html' %}
+
+        <!-- Dynamic Page Content -->
+        <div class="content-body">
+            {% block content %}{% endblock %}
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer-glass">
+            <div><strong>KobaFlow</strong> &bull; Smart VICOBA & SACCOS Operating System</div>
+            <div class="text-secondary">Tanzania Digital Financial Inclusion 🇹🇿</div>
+        </footer>
+    </div>
+
+    <!-- Bootstrap 5 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Relocate all modals directly to document.body to prevent parent stacking context traps
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.modal').forEach(function(modal) {
+                if (modal.parentElement !== document.body) {
+                    document.body.appendChild(modal);
+                }
+            });
+
+            // Initialize theme from storage
+            const savedTheme = localStorage.getItem('koba_theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('theme-light');
+                const icon = document.getElementById('themeIcon');
+                if (icon) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                }
+            }
+
+            // Initialize language code
+            const savedLang = localStorage.getItem('koba_lang') || 'sw';
+            const langLabel = document.getElementById('currentLangLabel');
+            if (langLabel) langLabel.textContent = savedLang.toUpperCase();
+
+            // 1. SweetAlert Logout Handler
+            document.querySelectorAll('.btn-logout-swal').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetUrl = this.getAttribute('href');
+                    Swal.fire({
+                        title: 'Toka Kwenye Mfumo?',
+                        text: 'Je, una uhakika unataka kutoka kwenye akaunti yako ya KobaFlow?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: '<i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Ndio, Toka Sasa',
+                        cancelButtonText: 'Hapana, Baki',
+                        reverseButtons: true,
+                        confirmButtonColor: '#ef4444',
+                        cancelButtonColor: '#334155',
+                        background: '#0d1526'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = targetUrl;
+                        }
+                    });
+                });
+            });
+
+            // 2. Global SweetAlert Form Confirmation Handler for CRUD Operations
+            document.addEventListener('submit', function(e) {
+                const form = e.target;
+                if (form.hasAttribute('data-confirm')) {
+                    e.preventDefault();
+                    const title = form.getAttribute('data-confirm-title') || 'Thibitisha Kitendo';
+                    const text = form.getAttribute('data-confirm-text') || 'Je, una uhakika unataka kutekeleza kitendo hiki?';
+                    const icon = form.getAttribute('data-confirm-icon') || 'warning';
+                    const btnText = form.getAttribute('data-confirm-btn') || 'Ndio, Tekeleza';
+                    const btnColor = form.getAttribute('data-confirm-color') || '#ef4444';
+
+                    Swal.fire({
+                        title: title,
+                        text: text,
+                        icon: icon,
+                        showCancelButton: true,
+                        confirmButtonText: btnText,
+                        cancelButtonText: 'Ghairi',
+                        reverseButtons: true,
+                        confirmButtonColor: btnColor,
+                        cancelButtonColor: '#334155',
+                        background: '#0d1526'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.removeAttribute('data-confirm');
+                            form.submit();
+                        }
+                    });
+                } else if (form.method && form.method.toUpperCase() === 'POST' && !form.getAttribute('action')?.includes('logout')) {
+                    // Standard POST forms get immediate processing alert
+                    Swal.fire({
+                        title: 'Inachakata...',
+                        text: 'Tafadhali subiri kidogo wakati mfumo unahifadhi taarifa zako.',
+                        allowOutsideClick: false,
+                        showConfirmButton: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        },
+                        background: '#0d1526',
+                        color: '#fff'
+                    });
+                }
+            });
+
+            // 3. Render ALL Django Flash Messages via Prominent SweetAlert2 Centered Popups
+            {% if messages %}
+                {% for message in messages %}
+                setTimeout(function() {
+                    Swal.fire({
+                        icon: "{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% else %}info{% endif %}",
+                        title: "{% if message.tags == 'success' %}Imefanikiwa!{% elif message.tags == 'error' %}Hitilafu!{% elif message.tags == 'warning' %}Tahadhari!{% else %}Taarifa{% endif %}",
+                        text: "{{ message|escapejs }}",
+                        confirmButtonText: '<i class="fa-solid fa-check me-1"></i> Sawa, Endelea',
+                        confirmButtonColor: '{% if message.tags == "error" %}#ef4444{% elif message.tags == "warning" %}#f59e0b{% else %}#10b981{% endif %}',
+                        background: '#0d1526',
+                        color: '#ffffff',
+                        backdrop: `rgba(3, 7, 18, 0.78)`,
+                        timer: 5500,
+                        timerProgressBar: true
+                    });
+                }, 300);
+                {% endfor %}
+            {% endif %}
+
+            // 4. Trigger In-App Notification Modal for Unread Notifications once per session
+            {% if unread_notifications_count > 0 %}
+                const notifSessionKey = 'koba_notif_seen_{{ user.id }}_{{ unread_notifications_count }}';
+                if (!sessionStorage.getItem(notifSessionKey)) {
+                    sessionStorage.setItem(notifSessionKey, 'true');
+                    setTimeout(function() {
+                        {% with first_notif=notifications.0 %}
+                            {% if first_notif and not first_notif.is_read and first_notif.id %}
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: '{{ first_notif.notification_type|default:"info" }}',
+                                    title: '{{ first_notif.title|escapejs }}',
+                                    text: '{{ first_notif.message|escapejs }}',
+                                    showCancelButton: true,
+                                    cancelButtonText: 'Funga',
+                                    confirmButtonText: '{% if first_notif.link %}<i class="fa-solid fa-arrow-right me-1"></i> Fungua Sasa{% else %}Sawa{% endif %}',
+                                    confirmButtonColor: '#38bdf8',
+                                    cancelButtonColor: '#334155',
+                                    background: '#0d1526',
+                                    color: '#ffffff',
+                                    backdrop: `rgba(3, 7, 18, 0.7)`
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        handleNotificationClick(null, '{{ first_notif.id|default:"" }}', '{{ first_notif.link|default:"" }}');
+                                    } else {
+                                        fetch(`/notifications/read/{{ first_notif.id }}/?format=json`);
+                                        const badge = document.getElementById('notifBadge');
+                                        if (badge) {
+                                            const current = parseInt(badge.textContent || '1') - 1;
+                                            if (current > 0) {
+                                                badge.textContent = current;
+                                            } else {
+                                                badge.style.display = 'none';
+                                            }
+                                        }
+                                    }
+                                });
+                            }
+                            {% endif %}
+                        {% endwith %}
+                    }, 800);
+                }
+            {% endif %}
+        });
+
+        // Function 1: Toggle Theme (Dark / Light Mode)
+        function toggleTheme() {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            const isLight = body.classList.toggle('theme-light');
+            
+            if (isLight) {
+                if (icon) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                }
+                localStorage.setItem('koba_theme', 'light');
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'success',
+                        title: 'Muonekano wa Mchana (Light Mode) umewashwa!',
+                        timer: 2000,
+                        showConfirmButton: false,
+                        background: '#ffffff',
+                        color: '#0f172a'
+                    });
+                }
+            } else {
+                if (icon) {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+                localStorage.setItem('koba_theme', 'dark');
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        toast: true,
+                        position: 'top-end',
+                        icon: 'info',
+                        title: 'Muonekano wa Usiku (Dark Obsidian) umewashwa!',
+                        timer: 2000,
+                        showConfirmButton: false,
+                        background: '#0d1526',
+                        color: '#ffffff'
+                    });
+                }
+            }
+        }
+
+        // Function 2: Change Language Modal
+        function toggleLanguageSelector() {
+            const currentLang = localStorage.getItem('koba_lang') || 'sw';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: '<i class="fa-solid fa-globe text-info me-2"></i>Badili Lugha / Language',
+                    html: `
+                        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px; text-align: left;">
+                            <button type="button" class="btn btn-glass w-100 text-start py-2.5 px-3 d-flex align-items-center justify-content-between" onclick="setLanguage('sw')">
+                                <span>🇹🇿 <strong>Kiswahili (Chaguo-msingi)</strong></span>
+                                ${currentLang === 'sw' ? '<i class="fa-solid fa-circle-check text-success"></i>' : ''}
+                            </button>
+                            <button type="button" class="btn btn-glass w-100 text-start py-2.5 px-3 d-flex align-items-center justify-content-between" onclick="setLanguage('en')">
+                                <span>🇬🇧 <strong>English (International)</strong></span>
+                                ${currentLang === 'en' ? '<i class="fa-solid fa-circle-check text-success"></i>' : ''}
+                            </button>
+                        </div>
+                    `,
+                    showConfirmButton: false,
+                    showCancelButton: true,
+                    cancelButtonText: 'Funga (Close)',
+                    background: '#0d1526'
+                });
+            } else {
+                const nextLang = currentLang === 'sw' ? 'en' : 'sw';
+                setLanguage(nextLang);
+            }
+        }
+
+        function setLanguage(lang) {
+            localStorage.setItem('koba_lang', lang);
+            if (window.KobaTranslator) {
+                window.KobaTranslator.applyLanguage(lang);
+            } else {
+                const label = document.getElementById('currentLangLabel');
+                if (label) label.textContent = lang.toUpperCase();
+            }
+            if (typeof Swal !== 'undefined') {
+                Swal.close();
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: lang === 'sw' ? 'Lugha imebadilishwa kuwa Kiswahili!' : 'Language switched to English!',
+                    timer: 2000,
+                    showConfirmButton: false,
+                    background: '#0d1526',
+                    color: '#ffffff'
+                });
+            }
+        }
+
+        // Function 3: Open Notifications Popup Modal with Auto-Clear and Real-Time Read Management
+        function openNotificationsModal() {
+            // 1. Immediately hide the badge count on bell icon for ultra-responsive professional UX
+            const badge = document.getElementById('notifBadge');
+            if (badge) {
+                badge.style.display = 'none';
+                badge.textContent = '0';
+            }
+
+            // 2. Automatically sync and mark all notifications as read in backend
+            fetch('/notifications/mark-all-read/?format=json', {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).catch(e => console.log('Mark read error:', e));
+
+            {% if notifications %}
+                let listHtml = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 12px;">
+                        <div style="font-size: 12px; color: #94a3b8; display: flex; align-items: center; gap: 6px;">
+                            <span class="badge bg-secondary-subtle text-secondary rounded-pill">Arifa {{ notifications|length }}</span>
+                            <span class="badge rounded-pill" style="background: rgba(16, 185, 129, 0.15); color: #34d399;"><i class="fa-solid fa-check-double me-1"></i>Zote Zimesomwa</span>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="clearAllNotifications()" style="font-size: 11px; padding: 2px 10px; border-radius: 12px;" title="Futa arifa zote zilizopita">
+                            <i class="fa-solid fa-trash-can me-1"></i> Futa Zote
+                        </button>
+                    </div>
+                    <div id="notifListContainer" style="text-align: left; display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; padding-right: 6px;">
+                `;
+                {% for n in notifications %}
+                    listHtml += `
+                        <div class="notif-item-card" id="notif-card-{{ n.id|default:forloop.counter }}" onclick="handleNotificationClick(event, '{{ n.id|default:"" }}', '{{ n.link|default:"" }}')" 
+                             style="position: relative; background: rgba(30, 41, 59, 0.65); 
+                                    border: 1px solid rgba(255, 255, 255, 0.08); 
+                                    border-left: 4px solid {% if n.notification_type == 'danger' %}#ef4444{% elif n.notification_type == 'warning' %}#f59e0b{% elif n.notification_type == 'success' %}#10b981{% else %}#38bdf8{% endif %}; 
+                                    border-radius: 14px; padding: 12px 14px; cursor: pointer; transition: all 0.2s;"
+                             onmouseover="this.style.transform='translateX(4px)'; this.style.background='rgba(51, 65, 85, 0.8)';"
+                             onmouseout="this.style.transform='none'; this.style.background='rgba(30, 41, 59, 0.65)';">
+                            <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 4px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    <i class="fa-solid {{ n.icon|default:'fa-bell' }} text-{% if n.notification_type == 'danger' %}danger{% elif n.notification_type == 'warning' %}warning{% elif n.notification_type == 'success' %}success{% else %}info{% endif %}"></i>
+                                    <strong style="color: #ffffff; font-size: 13.5px;">{{ n.title|default:"Taarifa ya Mfumo"|escapejs }}</strong>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 6px;">
+                                    <span class="badge bg-secondary-subtle text-secondary rounded-pill" style="font-size: 9px; padding: 2px 7px;">{% if n.is_read %}IMESOMWA{% else %}MPYA{% endif %}</span>
+                                    <button type="button" class="btn btn-sm text-secondary p-0" onclick="deleteSingleNotification(event, '{{ n.id|default:forloop.counter }}')" title="Futa arifa hii" style="background: none; border: none; font-size: 11px;">
+                                        <i class="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <p style="font-size: 12.5px; color: #94a3b8; margin: 4px 0 8px 0; line-height: 1.4;">{{ n.message|default:""|escapejs }}</p>
+                            <div style="display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: #64748b;">
+                                <span><i class="fa-regular fa-clock me-1"></i>{{ n.created_at|timesince|default:"punde" }} iliyopita</span>
+                                {% if n.link %}
+                                    <span style="color: #38bdf8; font-weight: 700;">Fungua Hapa <i class="fa-solid fa-arrow-right ms-1"></i></span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    `;
+                {% endfor %}
+                listHtml += '</div>';
+
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: '<i class="fa-solid fa-bell text-warning me-2"></i>Arifa na Taarifa za Mfumo',
+                        html: listHtml,
+                        showCancelButton: true,
+                        cancelButtonText: 'Funga',
+                        showConfirmButton: false,
+                        background: '#0d1526',
+                        width: '560px'
+                    });
+                }
+            {% else %}
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        title: '<i class="fa-solid fa-bell text-warning me-2"></i>Arifa za Mfumo',
+                        html: `
+                            <div class="text-center py-4">
+                                <i class="fa-regular fa-bell-slash fa-3x text-secondary mb-3 opacity-50"></i>
+                                <h6 class="text-white fw-bold mb-1">Hakuna Arifa Mpya</h6>
+                                <p class="text-secondary small mb-0">Umeshasoma au huna ujumbe unaosubiri. Mfumo utakujulisha papo hapo likiwepo jambo jipya!</p>
+                            </div>
+                        `,
+                        confirmButtonText: 'Sawa',
+                        confirmButtonColor: '#38bdf8',
+                        background: '#0d1526'
+                    });
+                }
+            {% endif %}
+        }
+
+        // Handle Click on Notification -> Navigates and closes modal
+        function handleNotificationClick(event, notifId, linkUrl) {
+            if (event) event.stopPropagation();
+            if (notifId && notifId !== '0') {
+                fetch(`/notifications/read/${notifId}/?format=json`, {
+                    method: 'GET',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).catch(() => {});
+            }
+            const badge = document.getElementById('notifBadge');
+            if (badge) badge.style.display = 'none';
+            if (typeof Swal !== 'undefined') Swal.close();
+            if (linkUrl) {
+                window.location.href = linkUrl;
+            }
+        }
+
+        // Delete Single Notification with card animation
+        function deleteSingleNotification(event, notifId) {
+            if (event) event.stopPropagation();
+            const card = document.getElementById(`notif-card-${notifId}`);
+            if (card) {
+                card.style.transition = 'all 0.25s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    card.remove();
+                    const container = document.getElementById('notifListContainer');
+                    if (container && container.children.length === 0) {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.update({
+                                html: `
+                                    <div class="text-center py-4">
+                                        <i class="fa-regular fa-bell-slash fa-3x text-secondary mb-3 opacity-50"></i>
+                                        <h6 class="text-white fw-bold mb-1">Hakuna Arifa Zilizobaki</h6>
+                                        <p class="text-secondary small mb-0">Umesafisha arifa zote zilizopita.</p>
+                                    </div>
+                                `
+                            });
+                        }
+                    }
+                }, 250);
+            }
+            if (notifId && notifId !== '0') {
+                fetch(`/notifications/delete/${notifId}/?format=json`, {
+                    method: 'GET',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).catch(e => console.log('Delete error:', e));
+            }
+        }
+
+        // Clear All Notifications
+        function clearAllNotifications() {
+            if (typeof Swal === 'undefined') return;
+            Swal.fire({
+                title: 'Futa Arifa Zote?',
+                text: 'Je, una uhakika unataka kusafisha orodha yote ya arifa zako?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#334155',
+                confirmButtonText: 'Ndio, Futa Zote',
+                cancelButtonText: 'Ghairi',
+                background: '#0d1526'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    fetch('/notifications/clear-all/?format=json', {
+                        method: 'GET',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    }).then(() => {
+                        const badge = document.getElementById('notifBadge');
+                        if (badge) badge.style.display = 'none';
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: 'Arifa zote zimesafishwa kikamilifu!',
+                            timer: 2000,
+                            showConfirmButton: false,
+                            background: '#0d1526'
+                        });
+                    }).catch(() => {
+                        const badge = document.getElementById('notifBadge');
+                        if (badge) badge.style.display = 'none';
+                    });
+                }
+            });
+        }
+
+        // Explicit Global Window Bindings to guarantee instant availability across all portals
+        window.toggleTheme = toggleTheme;
+        window.toggleLanguageSelector = toggleLanguageSelector;
+        window.setLanguage = setLanguage;
+        window.openNotificationsModal = openNotificationsModal;
+        window.handleNotificationClick = handleNotificationClick;
+        window.deleteSingleNotification = deleteSingleNotification;
+        window.clearAllNotifications = clearAllNotifications;
+
+        // Mark All Notifications Read in Database
+        function markAllNotificationsRead() {
+            const badge = document.getElementById('notifBadge');
+            if (badge) badge.style.display = 'none';
+            fetch('/notifications/mark-all-read/?format=json', {
+                method: 'GET',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            }).catch(e => console.log('Mark all read error:', e));
+        }
+
+        function getCsrfToken() {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, 10) === ('csrftoken=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(10));
+                        break;
+                    }
+                }
+            }
+            return cookieValue || '';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('appSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            if (sidebar) sidebar.classList.toggle('show');
+            if (backdrop) backdrop.classList.toggle('show');
+        }
+
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('appSidebar');
+            const backdrop = document.getElementById('sidebarBackdrop');
+            const toggle = document.querySelector('.btn-mobile-toggle');
+            if (window.innerWidth <= 992 && sidebar && sidebar.classList.contains('show')) {
+                if (!sidebar.contains(event.target) && (!toggle || !toggle.contains(event.target))) {
+                    sidebar.classList.remove('show');
+                    if (backdrop) backdrop.classList.remove('show');
+                }
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

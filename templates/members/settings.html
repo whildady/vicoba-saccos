@@ -1,0 +1,748 @@
+{% extends 'base.html' %}
+
+{% block title %}Mipangilio ya Wasifu & Mfumo | KobaFlow{% endblock %}
+{% block page_title %}Mipangilio ya Akaunti (Profile & System Settings){% endblock %}
+
+{% block content %}
+<!-- Top Header Section with Back Button -->
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+            <i class="fa-solid fa-arrow-left"></i>
+        </button>
+        <div>
+            <h1 class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                <i class="fa-solid fa-sliders text-info me-2"></i>Mipangilio ya Wasifu na Mfumo
+            </h1>
+            <p class="text-secondary small mb-0">
+                Sasisha picha yako ya wasifu, taarifa za mawasiliano, nenosiri, na mandhari ya rangi ya mfumo (Color Palette)
+            </p>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: User Profile Card & Avatar Upload -->
+    <div class="col-lg-4">
+        <div class="glass-card p-4 text-center">
+            <!-- Profile Avatar with Camera Upload Overlay -->
+            <div class="position-relative d-inline-block mb-3">
+                <div class="avatar-large-wrap mx-auto" style="width: 120px; height: 120px; border-radius: 50%; padding: 4px; background: linear-gradient(135deg, #38bdf8, #6366f1); box-shadow: 0 0 25px rgba(56, 189, 248, 0.4);">
+                    {% if member and member.profile_picture %}
+                        <img src="{{ member.profile_picture.url }}" alt="{{ member.full_name }}" id="avatarPreview" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #0f172a;">
+                    {% else %}
+                        <div id="avatarFallback" style="width: 100%; height: 100%; border-radius: 50%; background: #0f172a; display: flex; align-items: center; justify-content: center; font-size: 42px; font-weight: 800; color: #38bdf8; font-family: 'Outfit', sans-serif;">
+                            {{ user.first_name|default:user.username|slice:":1"|upper }}
+                        </div>
+                        <img src="" alt="Preview" id="avatarPreview" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid #0f172a;">
+                    {% endif %}
+                </div>
+
+                <!-- Camera Trigger Button -->
+                <label for="profilePhotoInput" class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle d-flex align-items-center justify-content-center shadow-lg cursor-pointer" style="width: 38px; height: 38px; border: 2px solid #0f172a; cursor: pointer; background: linear-gradient(135deg, #38bdf8, #6366f1) !important;" title="Pakia Picha Mpya">
+                    <i class="fa-solid fa-camera small"></i>
+                </label>
+            </div>
+
+            <!-- Notice & Action Button when photo is selected -->
+            <div id="newPhotoNotice" class="mb-3" style="display: none;">
+                <div class="badge bg-info-subtle text-info border border-info px-2.5 py-1 mb-2 d-inline-block">
+                    <i class="fa-solid fa-image me-1"></i> Picha mpya imechaguliwa!
+                </div>
+                <button type="button" class="btn btn-sm btn-glow-cyan rounded-pill px-3 d-block mx-auto" onclick="submitProfileForm()">
+                    <i class="fa-solid fa-cloud-arrow-up me-1"></i> Hifadhi Picha Sasa
+                </button>
+            </div>
+
+            <h5 class="fw-bold text-white mb-1">
+                {{ user.first_name|default:user.username }} {{ user.last_name|default:'' }}
+            </h5>
+            <div class="text-secondary small mb-3">@{{ user.username }} &bull; <code>{{ member.member_number|default:'STAFF-ADMIN' }}</code></div>
+
+            <div class="d-flex justify-content-center gap-2 mb-4">
+                {% if member %}
+                    {% if member.role == 'CHAIRPERSON' %}
+                        <span class="role-pill role-chairperson"><i class="fa-solid fa-crown"></i> Mwenyekiti</span>
+                    {% elif member.role == 'TREASURER' %}
+                        <span class="role-pill role-treasurer"><i class="fa-solid fa-vault"></i> Mweka Hazina</span>
+                    {% elif member.role == 'SECRETARY' %}
+                        <span class="role-pill role-secretary"><i class="fa-solid fa-pen-nib"></i> Katibu</span>
+                    {% else %}
+                        <span class="role-pill role-member"><i class="fa-solid fa-user"></i> Mwanachama</span>
+                    {% endif %}
+                {% else %}
+                    <span class="role-pill role-chairperson"><i class="fa-solid fa-user-shield"></i> System Admin</span>
+                {% endif %}
+            </div>
+
+            {% if member and member.profile_picture %}
+                <form method="POST" action="{% url 'members:settings' %}" 
+                      data-confirm 
+                      data-confirm-title="Ondoa Picha?" 
+                      data-confirm-text="Je, una uhakika unataka kuondoa picha yako ya wasifu?" 
+                      data-confirm-btn="Ndio, Ondoa" 
+                      class="mb-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove_picture">
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                        <i class="fa-solid fa-trash-can me-1"></i> Ondoa Picha
+                    </button>
+                </form>
+            {% endif %}
+
+            <div class="border-top pt-3 text-start small text-secondary" style="border-color: rgba(255,255,255,0.08) !important;">
+                <div class="d-flex justify-content-between py-1">
+                    <span>Tarehe ya Kujiunga:</span>
+                    <strong class="text-white">{{ member.date_joined|default:'Januari 2026' }}</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span>Hali ya Akaunti:</span>
+                    <span class="text-success"><i class="fa-solid fa-circle-check"></i> Hai (Active)</span>
+                </div>
+                <div class="d-flex justify-content-between py-1">
+                    <span>Ulinzi wa Akaunti:</span>
+                    <span class="text-info"><i class="fa-solid fa-shield-halved"></i> 2FA Tayari</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Personal Information & Password Forms -->
+    <div class="col-lg-8">
+        <!-- 1. Personal Details Form -->
+        <div class="glass-card p-4 mb-4">
+            <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-id-card text-info"></i> Taarifa za Wasifu (Personal Profile)
+            </h5>
+
+            <form method="POST" action="{% url 'members:settings' %}" enctype="multipart/form-data" id="profileForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_profile">
+                <!-- Hidden Real File Input -->
+                <input type="file" name="profile_picture" id="profilePhotoInput" accept="image/*" style="display: none;" onchange="previewSelectedAvatar(this)">
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary small fw-semibold">Jina la Kwanza</label>
+                        <input type="text" name="first_name" class="glass-input" value="{{ member.first_name|default:user.first_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary small fw-semibold">Jina la Ukoo</label>
+                        <input type="text" name="last_name" class="glass-input" value="{{ member.last_name|default:user.last_name }}" required>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary small fw-semibold">Namba ya Simu (+255)</label>
+                        <input type="text" name="phone_number" class="glass-input" value="{{ member.phone_number|default:'' }}" placeholder="+255 7XX XXX XXX">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary small fw-semibold">Namba ya NIDA</label>
+                        <input type="text" name="national_id" class="glass-input" value="{{ member.national_id_nida|default:'' }}" placeholder="19XXXXXXXXXXXXX">
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary small fw-semibold">Wasifu Mfupi (Bio)</label>
+                    <textarea name="bio" class="glass-input" rows="3" placeholder="Eleza kwa ufupi kuhusu shughuli zako...">{{ member.bio|default:'' }}</textarea>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn-glow-cyan px-4 py-2">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Hifadhi Mabadiliko ya Wasifu
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 2. Security & Password Change Form -->
+        <div class="glass-card p-4">
+            <h5 class="fw-bold text-white mb-3 d-flex align-items-center gap-2">
+                <i class="fa-solid fa-lock text-warning"></i> Badilisha Nenosiri (Change Password)
+            </h5>
+
+            <form method="POST" action="{% url 'members:settings' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_password">
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary small fw-semibold">Nenosiri la Sasa</label>
+                    <input type="password" name="old_password" class="glass-input" placeholder="Weka nenosiri lako la sasa" required>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary small fw-semibold">Nenosiri Jipya</label>
+                        <input type="password" name="new_password" class="glass-input" placeholder="Angalau herufi 6" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-secondary small fw-semibold">Rudia Nenosiri Jipya</label>
+                        <input type="password" name="confirm_new_password" class="glass-input" placeholder="Hakiki nenosiri jipya" required>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-glass px-4 py-2 text-warning border-warning">
+                        <i class="fa-solid fa-key me-1"></i> Sasisha Nenosiri
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 3. System Color Palette & Theme Customization Form -->
+        <div class="glass-card p-4 mt-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-white mb-0 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-palette text-info"></i> Mpangilio wa Rangi za Mfumo (Color Palette)
+                </h5>
+                <span class="badge rounded-pill bg-info-subtle text-info border border-info px-2.5 py-1 small">
+                    Mandhari ya Kisasa
+                </span>
+            </div>
+            <p class="text-secondary small mb-4">
+                Chagua mchanganyiko wa rangi unazozipenda au tengeneza rangi zako binafsi. Mfumo mzima (vitufe, mwanga wa kadi, menyu, na alama) utabadilika papo hapo kulingana na chaguo lako.
+            </p>
+
+            <form method="POST" action="{% url 'members:settings' %}" id="paletteForm">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_palette">
+                <input type="hidden" name="palette_name" id="selectedPaletteName" value="{{ system_palette.name|default:'cyber_cyan' }}">
+
+                <!-- Preset Palettes Grid -->
+                <div class="row g-3 mb-4">
+                    <!-- Preset 1: Cyber Cyan -->
+                    <div class="col-md-4 col-6">
+                        <div class="palette-card p-3 rounded-4 cursor-pointer text-center position-relative" 
+                             onclick="selectPresetPalette(this, 'cyber_cyan', '#38bdf8', '#6366f1')"
+                             style="background: rgba(30, 41, 59, 0.6); border: 2px solid {% if system_palette.name == 'cyber_cyan' %}#38bdf8{% else %}rgba(255,255,255,0.08){% endif %}; transition: all 0.2s; cursor: pointer;">
+                            <div class="d-flex justify-content-center align-items-center gap-1 mb-2">
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 10px #38bdf8;"></div>
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #6366f1; box-shadow: 0 0 10px #6366f1;"></div>
+                            </div>
+                            <div class="fw-bold text-white small">Cyber Cyan</div>
+                            <div class="text-secondary" style="font-size: 11px;">Buluu & Indigo (Asili)</div>
+                        </div>
+                    </div>
+
+                    <!-- Preset 2: Emerald Wealth -->
+                    <div class="col-md-4 col-6">
+                        <div class="palette-card p-3 rounded-4 cursor-pointer text-center position-relative" 
+                             onclick="selectPresetPalette(this, 'emerald_wealth', '#10b981', '#059669')"
+                             style="background: rgba(30, 41, 59, 0.6); border: 2px solid {% if system_palette.name == 'emerald_wealth' %}#10b981{% else %}rgba(255,255,255,0.08){% endif %}; transition: all 0.2s; cursor: pointer;">
+                            <div class="d-flex justify-content-center align-items-center gap-1 mb-2">
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #10b981; box-shadow: 0 0 10px #10b981;"></div>
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #059669; box-shadow: 0 0 10px #059669;"></div>
+                            </div>
+                            <div class="fw-bold text-white small">Emerald Wealth</div>
+                            <div class="text-secondary" style="font-size: 11px;">Kijani cha Hazina</div>
+                        </div>
+                    </div>
+
+                    <!-- Preset 3: Royal Violet -->
+                    <div class="col-md-4 col-6">
+                        <div class="palette-card p-3 rounded-4 cursor-pointer text-center position-relative" 
+                             onclick="selectPresetPalette(this, 'royal_violet', '#8b5cf6', '#ec4899')"
+                             style="background: rgba(30, 41, 59, 0.6); border: 2px solid {% if system_palette.name == 'royal_violet' %}#8b5cf6{% else %}rgba(255,255,255,0.08){% endif %}; transition: all 0.2s; cursor: pointer;">
+                            <div class="d-flex justify-content-center align-items-center gap-1 mb-2">
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #8b5cf6; box-shadow: 0 0 10px #8b5cf6;"></div>
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #ec4899; box-shadow: 0 0 10px #ec4899;"></div>
+                            </div>
+                            <div class="fw-bold text-white small">Royal Violet</div>
+                            <div class="text-secondary" style="font-size: 11px;">Zambarau & Waridi</div>
+                        </div>
+                    </div>
+
+                    <!-- Preset 4: Sunset Flame -->
+                    <div class="col-md-4 col-6">
+                        <div class="palette-card p-3 rounded-4 cursor-pointer text-center position-relative" 
+                             onclick="selectPresetPalette(this, 'sunset_flame', '#f97316', '#ef4444')"
+                             style="background: rgba(30, 41, 59, 0.6); border: 2px solid {% if system_palette.name == 'sunset_flame' %}#f97316{% else %}rgba(255,255,255,0.08){% endif %}; transition: all 0.2s; cursor: pointer;">
+                            <div class="d-flex justify-content-center align-items-center gap-1 mb-2">
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #f97316; box-shadow: 0 0 10px #f97316;"></div>
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 10px #ef4444;"></div>
+                            </div>
+                            <div class="fw-bold text-white small">Sunset Flame</div>
+                            <div class="text-secondary" style="font-size: 11px;">Machweo & Chungwa</div>
+                        </div>
+                    </div>
+
+                    <!-- Preset 5: Ocean Teal -->
+                    <div class="col-md-4 col-6">
+                        <div class="palette-card p-3 rounded-4 cursor-pointer text-center position-relative" 
+                             onclick="selectPresetPalette(this, 'ocean_teal', '#06b6d4', '#2563eb')"
+                             style="background: rgba(30, 41, 59, 0.6); border: 2px solid {% if system_palette.name == 'ocean_teal' %}#06b6d4{% else %}rgba(255,255,255,0.08){% endif %}; transition: all 0.2s; cursor: pointer;">
+                            <div class="d-flex justify-content-center align-items-center gap-1 mb-2">
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #06b6d4; box-shadow: 0 0 10px #06b6d4;"></div>
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #2563eb; box-shadow: 0 0 10px #2563eb;"></div>
+                            </div>
+                            <div class="fw-bold text-white small">Ocean Teal</div>
+                            <div class="text-secondary" style="font-size: 11px;">Samawati & Bahari</div>
+                        </div>
+                    </div>
+
+                    <!-- Preset 6: Golden Luxury -->
+                    <div class="col-md-4 col-6">
+                        <div class="palette-card p-3 rounded-4 cursor-pointer text-center position-relative" 
+                             onclick="selectPresetPalette(this, 'golden_luxury', '#eab308', '#d97706')"
+                             style="background: rgba(30, 41, 59, 0.6); border: 2px solid {% if system_palette.name == 'golden_luxury' %}#eab308{% else %}rgba(255,255,255,0.08){% endif %}; transition: all 0.2s; cursor: pointer;">
+                            <div class="d-flex justify-content-center align-items-center gap-1 mb-2">
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #eab308; box-shadow: 0 0 10px #eab308;"></div>
+                                <div style="width: 22px; height: 22px; border-radius: 50%; background: #d97706; box-shadow: 0 0 10px #d97706;"></div>
+                            </div>
+                            <div class="fw-bold text-white small">Golden Luxury</div>
+                            <div class="text-secondary" style="font-size: 11px;">Dhahabu ya SACCOS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Custom Pickers & Live Preview Container -->
+                <div class="p-3 rounded-4 mb-4" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.1);">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary small fw-semibold mb-2">Rangi Zako Binafsi (Custom Color Pickers):</label>
+                            <div class="d-flex gap-4 align-items-center">
+                                <div>
+                                    <div class="small text-secondary mb-1" style="font-size: 11px;">Rangi Kuu (Primary)</div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <input type="color" name="primary_color" id="primaryColorInput" value="{{ system_palette.primary|default:'#38bdf8' }}" 
+                                               style="width: 44px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: transparent; cursor: pointer;"
+                                               oninput="updateCustomColorsLive()">
+                                        <span class="small font-monospace text-white" id="primaryHexCode">{{ system_palette.primary|default:'#38bdf8' }}</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="small text-secondary mb-1" style="font-size: 11px;">Rangi ya Pili (Secondary)</div>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <input type="color" name="secondary_color" id="secondaryColorInput" value="{{ system_palette.secondary|default:'#6366f1' }}" 
+                                               style="width: 44px; height: 40px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); background: transparent; cursor: pointer;"
+                                               oninput="updateCustomColorsLive()">
+                                        <span class="small font-monospace text-white" id="secondaryHexCode">{{ system_palette.secondary|default:'#6366f1' }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Preview Elements -->
+                        <div class="col-md-6">
+                            <div class="small text-secondary mb-2" style="font-size: 11px;">Hakiki ya Papo Hapo (Live Preview):</div>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <button type="button" class="btn px-3 py-1.5 rounded-pill text-white fw-bold small" id="previewBtn"
+                                        style="background: linear-gradient(135deg, {{ system_palette.primary|default:'#38bdf8' }}, {{ system_palette.secondary|default:'#6366f1' }}); border: none; box-shadow: 0 4px 15px rgba(56,189,248,0.4);">
+                                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i> Mfano wa Kitufe
+                                </button>
+                                <span class="badge rounded-pill px-2.5 py-1" id="previewBadge" 
+                                      style="background: rgba(56,189,248,0.2); border: 1px solid {{ system_palette.primary|default:'#38bdf8' }}; color: {{ system_palette.primary|default:'#38bdf8' }};">
+                                    <i class="fa-solid fa-circle-check me-1"></i> Hai (Active)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn-glow-cyan px-4 py-2">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Hifadhi Rangi za Mfumo
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- ==================== 4. DANGER ZONE: ACCOUNT PURGE ==================== -->
+        <div class="glass-card p-4 mt-4" style="border: 1px solid rgba(239, 68, 68, 0.35); background: linear-gradient(180deg, rgba(30, 15, 25, 0.7) 0%, rgba(15, 23, 42, 0.8) 100%);">
+            <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                <h5 class="fw-bold text-danger mb-0 d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-danger fs-5"></i> Eneo Hatari la Akaunti (Danger Zone)
+                </h5>
+                <span class="badge rounded-pill bg-danger-subtle text-danger border border-danger px-3 py-1 small">
+                    Permanent Actions
+                </span>
+            </div>
+            
+            <p class="text-secondary small mb-4">
+                Ukifuta akaunti yako, taarifa zako zote za wasifu, rekodi za kuingia, na kumbukumbu binafsi zitafutwa kabisa kutoka kwenye seva za KobaFlow. Kitendo hiki hakiwezi kurejeshwa nyuma.
+            </p>
+
+            {% if is_google_account %}
+            <div class="alert py-2.5 px-3 mb-3 small d-flex align-items-center gap-2.5 rounded-4" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); color: #7dd3fc;">
+                <i class="fa-brands fa-google text-info fs-5"></i>
+                <div>
+                    <strong>Akaunti ya Google:</strong> Umeingia kupitia Google (<code>{{ request.user.email }}</code>). Akaunti yako haina nenosiri la ndani la mfumo — unaweza kuifuta moja kwa moja kwa kuandika neno <strong>FUTA</strong> au barua pepe yako.
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- A. Self Account Purge Box -->
+            <div class="p-3 rounded-4 mb-3 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3" style="background: rgba(239, 68, 68, 0.08); border: 1px dashed rgba(239, 68, 68, 0.35);">
+                <div>
+                    <div class="fw-bold text-white small mb-1">
+                        <i class="fa-solid fa-user-xmark text-danger me-1"></i> Futa Akaunti Yangu Kabisa (Purge My Account)
+                    </div>
+                    <div class="text-secondary" style="font-size: 12px;">
+                        Ondoa akaunti yako ya mtumiaji, wasifu, na kikao chako cha KobaFlow mara moja.
+                    </div>
+                </div>
+                <button type="button" class="btn btn-outline-danger px-3 py-2 rounded-pill small fw-bold text-nowrap" onclick="confirmPurgeMyAccount()">
+                    <i class="fa-solid fa-trash-can me-1.5"></i> Futa Akaunti Yangu
+                </button>
+            </div>
+
+            <!-- B. Admin Executive Member Purge Portal (Visible only for Chairperson / Superuser) -->
+            {% if is_admin_or_chairperson %}
+            <div class="border-top pt-4 mt-3" style="border-color: rgba(239, 68, 68, 0.2) !important;">
+                <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+                    <div>
+                        <h6 class="fw-bold text-warning mb-1 d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-shield-halved text-warning"></i> Usimamizi Mkuu: Futa Akaunti za Wanachama (Admin Member Purge)
+                        </h6>
+                        <div class="text-secondary small">
+                            Kama Mwenyekiti/Msimamizi Mkuu, una mamlaka ya kufuta akaunti ya mwanachama au kiongozi yeyote aliyetoka kwenye kikundi au akaunti za majaribio.
+                        </div>
+                    </div>
+                </div>
+
+                {% if all_other_members %}
+                <div class="table-responsive rounded-4" style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.06);">
+                    <table class="table table-dark table-hover mb-0 align-middle small">
+                        <thead>
+                            <tr class="text-secondary" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th class="ps-3 py-2.5">Mwanachama</th>
+                                <th class="py-2.5">Wadhifa</th>
+                                <th class="py-2.5">Mawasiliano</th>
+                                <th class="text-end pe-3 py-2.5">Kitendo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminMembersTableBody">
+                            {% for m in all_other_members %}
+                            <tr id="member-row-{{ m.id }}" style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td class="ps-3 py-2.5">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #38bdf8, #6366f1); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; color: #fff;">
+                                            {{ m.first_name|first|upper }}
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-white">{{ m.full_name }}</div>
+                                            <div class="text-secondary" style="font-size: 11px;"><code>{{ m.member_number }}</code></div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-2.5">
+                                    <span class="badge rounded-pill text-info border border-info px-2.5 py-1" style="background: rgba(56, 189, 248, 0.15); font-size: 11px; font-weight: 600;">
+                                        {{ m.get_role_display }}
+                                    </span>
+                                </td>
+                                <td class="py-2.5 text-secondary" style="font-size: 12px;">
+                                    {{ m.phone_number }}
+                                    {% if m.user and m.user.email %}
+                                    <br><span style="font-size: 11px;">{{ m.user.email }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end pe-3 py-2.5">
+                                    <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-2.5 py-1" 
+                                            onclick="adminConfirmPurgeMember({{ m.id }}, '{{ m.full_name|escapejs }}', '{{ m.member_number|escapejs }}')"
+                                            title="Futa mwanachama huyu">
+                                        <i class="fa-solid fa-trash-can me-1"></i> Futa
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="p-3 rounded-4 text-center text-secondary small" style="background: rgba(15, 23, 42, 0.4); border: 1px dashed rgba(255,255,255,0.08);">
+                    <i class="fa-solid fa-users-slash me-1"></i> Hakuna wanachama wengine waliosajiliwa kwenye mfumo kwa sasa.
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+const isGoogleAccount = {{ is_google_account|yesno:"true,false" }};
+const userEmail = "{{ request.user.email|escapejs }}";
+
+function getCsrfToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]') ? 
+           document.querySelector('[name=csrfmiddlewaretoken]').value : '';
+}
+
+function confirmPurgeMyAccount() {
+    let explanationHtml = '';
+    let placeholderText = '';
+    let inputType = 'password';
+
+    if (isGoogleAccount) {
+        inputType = 'text';
+        placeholderText = 'Andika FUTA au barua pepe yako...';
+        explanationHtml = `
+            <div style="background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; text-align: left;">
+                <div class="text-info fw-bold small mb-1"><i class="fa-brands fa-google me-1"></i> AKAUNTI YA GOOGLE:</div>
+                <div style="font-size: 12px; color: #bae6fd;">
+                    Akaunti yako imeunganishwa na Google (<strong>${userEmail || 'Gmail'}</strong>) bila nenosiri la ndani.
+                </div>
+            </div>
+            <p style="font-size: 12.5px; color: #cbd5e1; margin-bottom: 0;">
+                Ili kuthibitisha kufuta, andika neno <strong>FUTA</strong> (au barua pepe yako):
+            </p>
+        `;
+    } else {
+        inputType = 'password';
+        placeholderText = 'Ingiza nenosiri lako au andika FUTA...';
+        explanationHtml = `
+            <p style="font-size: 12.5px; color: #cbd5e1; margin-bottom: 0;">
+                Ili kuthibitisha, tafadhali ingiza <strong>nenosiri lako</strong> (au andika <strong>FUTA</strong>):
+            </p>
+        `;
+    }
+
+    Swal.fire({
+        icon: 'warning',
+        title: 'Futa Akaunti Yako?',
+        html: `
+            <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5; margin-bottom: 12px;">
+                Je, una uhakika unataka kufuta kabisa akaunti yako ya KobaFlow?
+            </p>
+            <div style="background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; text-align: left;">
+                <div class="text-danger fw-bold small mb-1"><i class="fa-solid fa-triangle-exclamation me-1"></i> TAHADHARI YA KUDUMU:</div>
+                <div style="font-size: 12px; color: #fca5a5;">Wasifu wako, uwezo wa kuingia kwenye mfumo, na vipindi vyako vitaondolewa kabisa.</div>
+            </div>
+            ${explanationHtml}
+        `,
+        input: inputType,
+        inputPlaceholder: placeholderText,
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-trash-can me-1"></i> Ndio, Futa Kabisa',
+        cancelButtonText: 'Ghairi',
+        customClass: {
+            confirmButton: 'btn btn-danger rounded-pill px-4 py-2 fw-bold me-2',
+            cancelButton: 'btn btn-secondary rounded-pill px-4 py-2'
+        },
+        buttonsStyling: false,
+        background: '#0f172a',
+        color: '#ffffff',
+        showLoaderOnConfirm: true,
+        preConfirm: (confirmation) => {
+            if (!confirmation || !confirmation.trim()) {
+                Swal.showValidationMessage(isGoogleAccount ? 'Tafadhali andika FUTA au barua pepe yako' : 'Tafadhali ingiza nenosiri lako au andika FUTA');
+                return false;
+            }
+            const formData = new FormData();
+            formData.append('confirmation', confirmation.trim());
+
+            return fetch("{% url 'purge_my_account' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok && response.status !== 400 && response.status !== 403) {
+                    throw new Error(response.statusText);
+                }
+                return response.json();
+            })
+            .catch(error => {
+                Swal.showValidationMessage(`Hitilafu ya mtandao: ${error}`);
+            });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+    }).then((result) => {
+        if (result.isConfirmed && result.value) {
+            if (result.value.success) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Akaunti Imefutwa',
+                    text: result.value.message,
+                    background: '#0f172a',
+                    color: '#ffffff',
+                    showConfirmButton: false,
+                    timer: 2000
+                }).then(() => {
+                    window.location.href = result.value.redirect_url || '/login/';
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Imeshindikana',
+                    text: result.value.message,
+                    background: '#0f172a',
+                    color: '#ffffff'
+                });
+            }
+        }
+    });
+}
+
+function adminConfirmPurgeMember(memberId, memberName, memberNumber) {
+    Swal.fire({
+        icon: 'warning',
+        title: `Futa Akaunti ya ${memberName}?`,
+        html: `
+            <p style="font-size: 13.5px; color: #cbd5e1; line-height: 1.5; margin-bottom: 12px;">
+                Unaenda kufuta akaunti ya <strong>${memberName} (${memberNumber})</strong> kabisa kutoka kwenye mfumo wa KobaFlow.
+            </p>
+            <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; text-align: left;">
+                <div class="text-warning fw-bold small mb-1"><i class="fa-solid fa-shield-halved me-1"></i> UTHIBITISHO WA USALAMA WA MSIMAMIZI:</div>
+                <div style="font-size: 12px; color: #fde68a;">Ingiza <strong>Admin Master Key</strong> au nenosiri lako la Msimamizi kuthibitisha:</div>
+            </div>
+        `,
+        input: 'password',
+        inputPlaceholder: 'Ingiza Admin Master Key ya Bodi...',
+        showCancelButton: true,
+        confirmButtonText: '<i class="fa-solid fa-trash-can me-1"></i> Thibitisha Kufuta',
+        cancelButtonText: 'Ghairi',
+        customClass: {
+            confirmButton: 'btn btn-danger rounded-pill px-4 py-2 fw-bold me-2',
+            cancelButton: 'btn btn-secondary rounded-pill px-4 py-2'
+        },
+        buttonsStyling: false,
+        background: '#0f172a',
+        color: '#ffffff',
+        showLoaderOnConfirm: true,
+        preConfirm: (adminKey) => {
+            if (!adminKey || !adminKey.trim()) {
+                Swal.showValidationMessage('Tafadhali ingiza Admin Master Key au nenosiri lako');
+                return false;
+            }
+            const formData = new FormData();
+            formData.append('member_id', memberId);
+            formData.append('admin_key', adminKey.trim());
+
+            return fetch("{% url 'admin_purge_member' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCsrfToken()
+                },
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok && response.status !== 400 && response.status !== 403) {
+                    throw new Error(response.statusText);
+                }
+                return response.json();
+            })
+            .catch(error => {
+                Swal.showValidationMessage(`Hitilafu ya mtandao: ${error}`);
+            });
+        },
+        allowOutsideClick: () => !Swal.isLoading()
+    }).then((result) => {
+        if (result.isConfirmed && result.value) {
+            if (result.value.success) {
+                const row = document.getElementById(`member-row-${memberId}`);
+                if (row) {
+                    row.style.transition = 'all 0.4s ease';
+                    row.style.opacity = '0';
+                    row.style.transform = 'translateX(20px)';
+                    setTimeout(() => { row.remove(); }, 400);
+                }
+
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: 'success',
+                    title: result.value.message,
+                    showConfirmButton: false,
+                    timer: 4000,
+                    background: '#0f172a',
+                    color: '#ffffff'
+                });
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'ZUIO LA USALAMA',
+                    text: result.value.message,
+                    background: '#0f172a',
+                    color: '#ffffff'
+                });
+            }
+        }
+    });
+}
+function previewSelectedAvatar(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const preview = document.getElementById('avatarPreview');
+            const fallback = document.getElementById('avatarFallback');
+            const notice = document.getElementById('newPhotoNotice');
+            if (preview) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            if (fallback) {
+                fallback.style.display = 'none';
+            }
+            if (notice) {
+                notice.style.display = 'block';
+            }
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function submitProfileForm() {
+    const form = document.getElementById('profileForm');
+    if (form) {
+        form.submit();
+    }
+}
+
+function selectPresetPalette(element, name, primary, secondary) {
+    document.getElementById('selectedPaletteName').value = name;
+    document.getElementById('primaryColorInput').value = primary;
+    document.getElementById('secondaryColorInput').value = secondary;
+    document.getElementById('primaryHexCode').textContent = primary;
+    document.getElementById('secondaryHexCode').textContent = secondary;
+
+    document.querySelectorAll('.palette-card').forEach(card => {
+        card.style.borderColor = 'rgba(255,255,255,0.08)';
+    });
+    if (element) {
+        element.style.borderColor = primary;
+    }
+
+    applyPreviewColors(primary, secondary);
+}
+
+function updateCustomColorsLive() {
+    const primary = document.getElementById('primaryColorInput').value;
+    const secondary = document.getElementById('secondaryColorInput').value;
+    document.getElementById('primaryHexCode').textContent = primary;
+    document.getElementById('secondaryHexCode').textContent = secondary;
+    document.getElementById('selectedPaletteName').value = 'custom';
+
+    document.querySelectorAll('.palette-card').forEach(card => {
+        card.style.borderColor = 'rgba(255,255,255,0.08)';
+    });
+
+    applyPreviewColors(primary, secondary);
+}
+
+function applyPreviewColors(primary, secondary) {
+    const previewBtn = document.getElementById('previewBtn');
+    if (previewBtn) {
+        previewBtn.style.background = `linear-gradient(135deg, ${primary}, ${secondary})`;
+        previewBtn.style.boxShadow = `0 4px 15px ${primary}66`;
+    }
+    const previewBadge = document.getElementById('previewBadge');
+    if (previewBadge) {
+        previewBadge.style.borderColor = primary;
+        previewBadge.style.color = primary;
+        previewBadge.style.background = `${primary}26`;
+    }
+    document.documentElement.style.setProperty('--glow-cyan', primary);
+    document.documentElement.style.setProperty('--glow-indigo', secondary);
+}
+
+// Clean up legacy global localStorage to prevent any style contamination
+try {
+    localStorage.removeItem('koba_palette');
+} catch(e) {}
+</script>
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}Kanuni na Masharti ya VICOBA | KobaFlow{% endblock %}
+{% block page_title %}Kanuni & Masharti (VICOBA Rules & Katiba){% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Top Header Section with Back Button -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+                <h1 class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    <i class="fa-solid fa-scale-balanced text-warning me-2"></i>Kanuni na Masharti ya VICOBA
+                </h1>
+                <p class="text-secondary small mb-0">
+                    Katiba Rasmi ya Uendeshaji, Utoaji wa Mikopo, Hisa, Akiba, Faini, na Nidhamu ya Kikundi
+                </p>
+            </div>
+        </div>
+
+        {% if is_admin %}
+            <div>
+                <button type="button" class="btn btn-glow-cyan py-2 px-3.5 small" data-bs-toggle="modal" data-bs-target="#addRuleModal">
+                    <i class="fa-solid fa-plus me-1"></i> Ongeza Kanuni Mpya (Admin)
+                </button>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Quick Stats & Filter Bar -->
+    <div class="glass-card p-3 mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle px-3 py-1.5 fw-bold" style="font-size: 12px;">
+                    <i class="fa-solid fa-book-bookmark me-1"></i> Jumla ya Kanuni: {{ rules|length }}
+                </span>
+                <span class="badge rounded-pill bg-info-subtle text-info border border-info-subtle px-3 py-1.5 fw-bold" style="font-size: 12px;">
+                    <i class="fa-solid fa-gavel me-1"></i> Katiba Imethibitishwa
+                </span>
+            </div>
+            <div class="position-relative w-100" style="max-width: 320px;">
+                <i class="fa-solid fa-magnifying-glass position-absolute top-50 start-0 translate-middle-y ms-3 text-secondary"></i>
+                <input type="text" id="ruleSearchInput" class="glass-input py-2 ps-5 pe-3" placeholder="Tafuta kanuni yoyote..." oninput="filterRules()">
+            </div>
+        </div>
+    </div>
+
+    <!-- Rules List / Grid -->
+    <div class="row g-4" id="rulesContainer">
+        {% for rule in rules %}
+            <div class="col-12 col-lg-6 rule-card-item" data-title="{{ rule.title|lower }}" data-content="{{ rule.content|lower }}" data-category="{{ rule.category|lower }}">
+                <div class="glass-card p-4 h-100 d-flex flex-column justify-content-between position-relative overflow-hidden" style="border: 1px solid rgba(255, 255, 255, 0.08); transition: transform 0.2s, border-color 0.2s;">
+                    <div>
+                        <!-- Category Badge & Rule Number -->
+                        <div class="d-flex align-items-center justify-content-between mb-2.5">
+                            <span class="badge rounded-pill" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); font-size: 11px;">
+                                <i class="fa-solid {{ rule.icon|default:'fa-scale-balanced' }} me-1"></i> {{ rule.category }}
+                            </span>
+                            <span class="text-secondary small fw-bold">#{{ forloop.counter }}</span>
+                        </div>
+
+                        <!-- Rule Title -->
+                        <h4 class="text-white fw-bold mb-2.5" style="font-family: 'Outfit', sans-serif; font-size: 17px;">
+                            {{ rule.title }}
+                        </h4>
+
+                        <!-- Rule Body -->
+                        <p class="text-secondary mb-3" style="font-size: 13.5px; line-height: 1.65;">
+                            {{ rule.content }}
+                        </p>
+                    </div>
+
+                    <!-- Admin Edit & Delete Controls (Admin Only) -->
+                    {% if is_admin %}
+                        <div class="d-flex align-items-center justify-content-end gap-2 pt-3 border-top border-secondary border-opacity-25 mt-2">
+                            <button type="button" class="btn btn-sm btn-glass text-info py-1 px-2.5" style="font-size: 12px;" 
+                                    onclick="openEditRuleModal({{ rule.id }}, '{{ rule.title|escapejs }}', '{{ rule.category|escapejs }}', '{{ rule.content|escapejs }}', '{{ rule.icon|default:'fa-scale-balanced'|escapejs }}')">
+                                <i class="fa-solid fa-pen-to-square me-1"></i> Hariri
+                            </button>
+                            <form method="POST" action="{% url 'analytics:rules' %}" class="d-inline"
+                                  data-confirm
+                                  data-confirm-title="Futa Kanuni Hii?"
+                                  data-confirm-text="Je, una uhakika wa kuiondoa kanuni ya '{{ rule.title }}' kwenye mfumo?"
+                                  data-confirm-icon="warning"
+                                  data-confirm-btn="Ndio, Futa"
+                                  data-confirm-color="#ef4444">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_rule">
+                                <input type="hidden" name="rule_id" value="{{ rule.id }}">
+                                <button type="submit" class="btn btn-sm btn-glass text-danger py-1 px-2.5" style="font-size: 12px;">
+                                    <i class="fa-solid fa-trash me-1"></i> Futa
+                                </button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-scale-unbalanced fs-1 text-secondary mb-3"></i>
+                <h5 class="text-white">Hakuna Kanuni Zilizopatikana</h5>
+                <p class="text-secondary small mb-0">Uongozi haujaweka kanuni za kikundi bado.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% if is_admin %}
+<!-- ==================== ADD RULE MODAL (ADMIN ONLY) ==================== -->
+<div class="modal fade" id="addRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-glass p-3">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-white d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-plus-circle text-warning"></i> Ongeza Kanuni Mpya ya Kikundi
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'analytics:rules' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_rule">
+                <div class="modal-body py-3">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-bold">Kichwa cha Kanuni</label>
+                        <input type="text" name="title" class="glass-input" placeholder="k.m. Vigezo vya Kukopa na Riba" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-bold">Kitengo (Category)</label>
+                        <select name="category" class="glass-input" required>
+                            <option value="Uanachama na Kujiunga">Uanachama na Kujiunga</option>
+                            <option value="Ununuzi wa Hisa & Akiba">Ununuzi wa Hisa & Akiba</option>
+                            <option value="Mikopo na Riba">Mikopo na Riba</option>
+                            <option value="Wadhamini wa Mikopo">Wadhamini wa Mikopo</option>
+                            <option value="Faini na Nidhamu">Faini na Nidhamu</option>
+                            <option value="Mfuko wa Jamii">Mfuko wa Jamii</option>
+                            <option value="Gawio la Faida">Gawio la Faida</option>
+                            <option value="Mikutano & Utawala">Mikutano & Utawala</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-bold">Alama (FontAwesome Icon)</label>
+                        <input type="text" name="icon" class="glass-input" value="fa-scale-balanced" placeholder="k.m. fa-coins, fa-gavel">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-bold">Maelezo Kamili ya Kanuni</label>
+                        <textarea name="content" class="glass-input" rows="4" placeholder="Andika maelezo ya kanuni hii kulingana na katiba..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-glass px-3" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-glow-cyan px-4">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Hifadhi Kanuni
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== EDIT RULE MODAL (ADMIN ONLY) ==================== -->
+<div class="modal fade" id="editRuleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card border-glass p-3">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-white d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-info"></i> Hariri Kanuni ya Kikundi
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'analytics:rules' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_rule">
+                <input type="hidden" name="rule_id" id="editRuleId">
+                <div class="modal-body py-3">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-bold">Kichwa cha Kanuni</label>
+                        <input type="text" name="title" id="editRuleTitle" class="glass-input" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-bold">Kitengo (Category)</label>
+                        <input type="text" name="category" id="editRuleCategory" class="glass-input" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-bold">Alama (FontAwesome Icon)</label>
+                        <input type="text" name="icon" id="editRuleIcon" class="glass-input">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small fw-bold">Maelezo Kamili ya Kanuni</label>
+                        <textarea name="content" id="editRuleContent" class="glass-input" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-glass px-3" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-glow-cyan px-4">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Hifadhi Mabadiliko
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openEditRuleModal(id, title, category, content, icon) {
+        document.getElementById('editRuleId').value = id;
+        document.getElementById('editRuleTitle').value = title;
+        document.getElementById('editRuleCategory').value = category;
+        document.getElementById('editRuleContent').value = content;
+        document.getElementById('editRuleIcon').value = icon;
+        var modal = new bootstrap.Modal(document.getElementById('editRuleModal'));
+        modal.show();
+    }
+</script>
+{% endif %}
+
+<script>
+    function filterRules() {
+        var query = (document.getElementById('ruleSearchInput').value || '').trim().toLowerCase();
+        var cards = document.querySelectorAll('.rule-card-item');
+        cards.forEach(function(card) {
+            var title = (card.getAttribute('data-title') || '').toLowerCase();
+            var content = (card.getAttribute('data-content') || '').toLowerCase();
+            var cat = (card.getAttribute('data-category') || '').toLowerCase();
+            var matches = !query || title.includes(query) || content.includes(query) || cat.includes(query);
+            if (matches) {
+                card.classList.remove('d-none');
+            } else {
+                card.classList.add('d-none');
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,21 @@
+[Unit]
+Description=KobaFlow VICOBA & SACCOS OS (Gunicorn Daemon)
+After=network.target
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/kobaflow
+ExecStart=/var/www/kobaflow/venv/bin/gunicorn \
+          --access-logfile /var/log/kobaflow/access.log \
+          --error-logfile /var/log/kobaflow/error.log \
+          --workers 3 \
+          --bind unix:/run/kobaflow.sock \
+          --timeout 90 \
+          config.wsgi:application
+
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,1465 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hi There! | KobaFlow - VICOBA & SACCOS System</title>
+    <!-- KobaFlow Modern Fintech Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+    <link rel="alternate icon" type="image/png" href="{% static 'img/favicon.png' %}">
+    <link rel="alternate icon" type="image/x-icon" href="{% static 'img/favicon.ico' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/favicon.svg' %}">
+    <!-- Google Fonts: Outfit & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <!-- KobaFlow Bilingual Translation Engine -->
+    <script src="{% static 'js/koba_i18n.js' %}"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #060a17;
+            --bg-card: rgba(15, 23, 42, 0.75);
+            --border-card: rgba(255, 255, 255, 0.08);
+            --glow-cyan: #38bdf8;
+            --glow-indigo: #6366f1;
+            --text-primary: #ffffff;
+            --text-muted: #94a3b8;
+            --input-bg: rgba(30, 41, 59, 0.65);
+            --input-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        /* ==================== ULTRA-MODERN FINTECH SCROLLBAR ==================== */
+        html {
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(56, 189, 248, 0.4) rgba(6, 10, 23, 0.7);
+        }
+
+        ::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(6, 10, 23, 0.6);
+            border-radius: 9999px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.35), rgba(99, 102, 241, 0.35));
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.25s ease;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, #38bdf8, #6366f1);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.6);
+        }
+
+        ::-webkit-scrollbar-thumb:active {
+            background: #38bdf8;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-button {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 20px;
+        }
+
+        /* Ambient glowing background aura */
+        .ambient-glow-1 {
+            position: fixed;
+            width: 700px;
+            height: 700px;
+            top: -200px;
+            left: 10%;
+            background: radial-gradient(circle, rgba(37, 99, 235, 0.3) 0%, rgba(14, 165, 233, 0.12) 40%, transparent 70%);
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            bottom: -150px;
+            right: 5%;
+            background: radial-gradient(circle, rgba(99, 102, 241, 0.22) 0%, transparent 70%);
+            filter: blur(100px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Main Split-Screen Container */
+        .split-wrapper {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1140px;
+            min-height: 680px;
+            background: rgba(12, 19, 36, 0.65);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid var(--border-card);
+            border-radius: 36px;
+            display: grid;
+            grid-template-columns: 1.15fr 0.95fr;
+            overflow: hidden;
+            box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.8),
+                        0 0 50px -10px rgba(56, 189, 248, 0.12);
+        }
+
+        /* ==================== LEFT SIDE: ANIMATED SHOWCASE ==================== */
+        .showcase-pane {
+            position: relative;
+            background: #0b1329;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 40px;
+        }
+
+        /* Slide background wrapper */
+        .slider-viewport {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        .slide-item {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 1.2s ease-out;
+            transform: scale(1.06);
+        }
+
+        .slide-item.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .slide-bg {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.45) saturate(1.2);
+        }
+
+        /* Gradient overlay over images for text readability */
+        .slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(7, 12, 27, 0.4) 0%,
+                rgba(7, 12, 27, 0.7) 50%,
+                rgba(7, 12, 27, 0.95) 100%
+            );
+        }
+
+        /* Left Side Content Layer */
+        .showcase-header {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .showcase-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .brand-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: #ffffff;
+        }
+
+        .brand-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #ffffff;
+        }
+
+        .system-pill {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 20px;
+            padding: 6px 14px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--glow-cyan);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        /* Slide Content Text */
+        .showcase-content-wrapper {
+            position: relative;
+            z-index: 5;
+            margin-top: auto;
+            padding-bottom: 20px;
+        }
+
+        .slide-text {
+            display: none;
+            animation: slideUpFade 0.6s ease forwards;
+        }
+
+        .slide-text.active {
+            display: block;
+        }
+
+        @keyframes slideUpFade {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .slide-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(56, 189, 248, 0.15);
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            color: var(--glow-cyan);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .slide-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.22;
+            color: #ffffff;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .slide-desc {
+            font-size: 14.5px;
+            color: #cbd5e1;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            max-width: 460px;
+        }
+
+        .feature-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .feature-pill {
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 14px;
+            padding: 5px 12px;
+            font-size: 12px;
+            color: #e2e8f0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .feature-pill i {
+            color: #10b981;
+            font-size: 11px;
+        }
+
+        /* Slider Controls (Dots + Progress + Navigation) */
+        .showcase-footer {
+            position: relative;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .slider-indicators {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .slider-dot {
+            height: 6px;
+            width: 16px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .slider-dot.active {
+            width: 38px;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+        }
+
+        .slider-nav-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-nav-arrow {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            font-size: 13px;
+        }
+
+        .btn-nav-arrow:hover {
+            background: rgba(56, 189, 248, 0.25);
+            border-color: var(--glow-cyan);
+            color: var(--glow-cyan);
+            transform: scale(1.08);
+        }
+
+
+        /* ==================== RIGHT SIDE: LOGIN FORM CARD ==================== */
+        .form-pane {
+            position: relative;
+            background: var(--bg-card);
+            padding: 48px 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-left: 1px solid var(--border-card);
+        }
+
+        .form-header {
+            margin-bottom: 28px;
+            text-align: center;
+        }
+
+        .title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        /* Social / Demo Pills */
+        .social-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .btn-social {
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 11px 16px;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-decoration: none;
+        }
+
+        .btn-social:hover {
+            background: rgba(51, 65, 85, 0.7);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            color: #ffffff;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 22px;
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .divider span {
+            padding: 0 14px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .password-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .password-wrapper .input-control {
+            padding-right: 48px;
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px;
+            transition: color 0.2s;
+            z-index: 5;
+        }
+
+        .password-toggle-btn:hover {
+            color: var(--glow-cyan);
+        }
+
+        .input-control {
+            width: 100%;
+            background: var(--input-bg);
+            border: 1px solid var(--input-border);
+            border-radius: 20px;
+            padding: 15px 20px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .input-control:focus {
+            border-color: var(--glow-cyan);
+            background: rgba(30, 41, 59, 0.9);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+        }
+
+        .input-control::placeholder {
+            color: #64748b;
+            font-size: 13.5px;
+        }
+
+        .forgot-link-wrapper {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: -6px;
+            margin-bottom: 22px;
+        }
+
+        .forgot-link {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .forgot-link:hover {
+            color: var(--glow-cyan);
+        }
+
+        .btn-primary-glow {
+            width: 100%;
+            background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+            border: none;
+            border-radius: 24px;
+            padding: 16px 20px;
+            color: #ffffff;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px -5px rgba(56, 189, 248, 0.45);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary-glow:hover {
+            background: linear-gradient(135deg, #53c8fb 0%, #7579f3 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(56, 189, 248, 0.6);
+        }
+
+        .auth-footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 13.5px;
+            color: var(--text-muted);
+        }
+
+        .auth-footer a {
+            color: #ffffff;
+            font-weight: 600;
+            text-decoration: none;
+            margin-left: 4px;
+            transition: color 0.2s;
+        }
+
+        .auth-footer a:hover {
+            color: var(--glow-cyan);
+            text-decoration: underline;
+        }
+
+        .legal-links {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 11.5px;
+            color: #64748b;
+        }
+
+        .legal-links a {
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        /* ==================== DUAL AUTH & OTP ENHANCEMENTS ==================== */
+        .form-input-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        .input-with-icon {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-icon-left {
+            position: absolute;
+            left: 18px;
+            color: #64748b;
+            font-size: 14px;
+            pointer-events: none;
+            transition: color 0.2s;
+            z-index: 5;
+        }
+
+        .input-control:focus ~ .input-icon-left,
+        .input-with-icon:focus-within .input-icon-left {
+            color: var(--glow-cyan);
+        }
+
+        .ps-5 {
+            padding-left: 48px !important;
+        }
+
+
+        /* Google Accounts Modal */
+        .google-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 10, 23, 0.85);
+            backdrop-filter: blur(16px);
+            z-index: 99998;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .google-modal-card {
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 28px;
+            width: 100%;
+            max-width: 440px;
+            padding: 30px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 35px rgba(56, 189, 248, 0.15);
+            position: relative;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .google-account-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(30, 41, 59, 0.4);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            color: #ffffff;
+        }
+
+        .google-account-item:hover {
+            background: rgba(56, 189, 248, 0.12);
+            border-color: rgba(56, 189, 248, 0.35);
+            transform: translateX(3px);
+        }
+
+        /* Responsive Breakpoint for Tablets and Phones */
+        @media (max-width: 960px) {
+            .split-wrapper {
+                grid-template-columns: 1fr;
+                max-width: 480px;
+            }
+            .showcase-pane {
+                display: none; /* Mobile view prioritizes direct login card */
+            }
+            .form-pane {
+                border-left: none;
+                padding: 40px 28px;
+            }
+        }
+
+        /* ==================== ULTRA-MODERN LOGIN LOADING OVERLAY ==================== */
+        #loginLoadingOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(6, 10, 23, 0.94);
+            backdrop-filter: blur(28px);
+            -webkit-backdrop-filter: blur(28px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        #loginLoadingOverlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .loading-loader-box {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Ambient glow behind spinner */
+        .loading-glow-center {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.45) 0%, rgba(99, 102, 241, 0.25) 50%, transparent 75%);
+            filter: blur(20px);
+            border-radius: 50%;
+            animation: pulseGlow 2s ease-in-out infinite;
+        }
+
+        /* Outer clockwise spinning ring */
+        .orbit-ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            border: 3px solid transparent;
+            border-top-color: #38bdf8;
+            border-right-color: rgba(56, 189, 248, 0.4);
+            animation: spinClockwise 1.2s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+            filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.6));
+        }
+
+        /* Inner counter-clockwise spinning ring */
+        .orbit-ring-inner {
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            border: 2.5px solid transparent;
+            border-bottom-color: #6366f1;
+            border-left-color: rgba(99, 102, 241, 0.4);
+            animation: spinCounterClockwise 1.6s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+            filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.6));
+        }
+
+        /* Center brand emblem */
+        .loading-brand-emblem {
+            position: relative;
+            z-index: 5;
+            width: 54px;
+            height: 54px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 0 15px rgba(56, 189, 248, 0.2);
+        }
+
+        .loading-brand-emblem svg {
+            width: 28px;
+            height: 28px;
+            fill: #38bdf8;
+            filter: drop-shadow(0 0 6px #38bdf8);
+            animation: pulseIcon 2s ease-in-out infinite;
+        }
+
+        .loading-text-wrap {
+            margin-top: 32px;
+            text-align: center;
+            max-width: 360px;
+        }
+
+        .loading-system-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #ffffff 30%, #38bdf8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .loading-status-msg {
+            font-size: 13.5px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 24px;
+            transition: all 0.3s ease;
+        }
+
+        .loading-status-msg i {
+            color: #38bdf8;
+            font-size: 12px;
+        }
+
+        /* Progress Bar */
+        .loading-progress-track {
+            width: 220px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            margin: 18px auto 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .loading-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #6366f1);
+            border-radius: 10px;
+            box-shadow: 0 0 12px #38bdf8;
+            transition: width 0.4s ease;
+        }
+
+        @keyframes spinClockwise {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes spinCounterClockwise {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(-360deg); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 0.95; }
+        }
+
+        @keyframes pulseIcon {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <div class="split-wrapper">
+        <!-- ==================== LEFT SIDE: 6 ANIMATED PICTURES & WORDS ==================== -->
+        <div class="showcase-pane">
+            <!-- 6 Background Slides (Stored locally for instant & reliable loading) -->
+            <div class="slider-viewport">
+                <!-- Slide 1: Umoja na Ushirikiano wa VICOBA -->
+                <div class="slide-item active" id="slide-img-0">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide1.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 2: Ununuzi wa Hisa na Akiba -->
+                <div class="slide-item" id="slide-img-1">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide2.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 3: Data Science Credit Scoring -->
+                <div class="slide-item" id="slide-img-2">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide3.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 4: Mikopo Salama na Wadhamini -->
+                <div class="slide-item" id="slide-img-3">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide4.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 5: FinTech & Malipo ya Simu (M-Pesa / Tigo Pesa) -->
+                <div class="slide-item" id="slide-img-4">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide5.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+
+                <!-- Slide 6: Gawio la Mwaka na Ripoti ya Excel -->
+                <div class="slide-item" id="slide-img-5">
+                    <div class="slide-bg" style="background-image: url('{% static 'img/slides/slide6.jpg' %}');"></div>
+                    <div class="slide-overlay"></div>
+                </div>
+            </div>
+
+            <!-- Top Header -->
+            <div class="showcase-header">
+                <div class="showcase-brand">
+                    <div class="brand-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <span class="brand-name">KobaFlow</span>
+                </div>
+                <div class="system-pill">
+                    <i class="fa-solid fa-sparkles text-warning me-1"></i> Smart VICOBA 2.0
+                </div>
+            </div>
+
+            <!-- 6 Animated Text Captions -->
+            <div class="showcase-content-wrapper">
+                <!-- Text 1 -->
+                <div class="slide-text active" id="slide-txt-0">
+                    <div class="slide-tag"><i class="fa-solid fa-users"></i> Umoja & Mtaji wa Jamii</div>
+                    <h2 class="slide-title">Kuza Mtaji wa Kikundi Kidijitali</h2>
+                    <p class="slide-desc">Kuunganisha wanachama katika mfumo mmoja salama wa kurekodi akiba, hisa, na maendeleo bila madaftari ya karatasi.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Hakuna Kupotea Madaftari</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Utawala Bora</span>
+                    </div>
+                </div>
+
+                <!-- Text 2 -->
+                <div class="slide-text" id="slide-txt-1">
+                    <div class="slide-tag"><i class="fa-solid fa-coins"></i> Usimamizi wa Hisa</div>
+                    <h2 class="slide-title">Hisa na Akiba kwa Uwazi wa 100%</h2>
+                    <p class="slide-desc">Kila hisa inarekodiwa papo hapo pamoja na namba ya muamala ya simu. Kila mwanachama anajua thamani ya mtaji wake kila sekunde.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Risiti za Kidijitali</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Hesabu Bila Makosa</span>
+                    </div>
+                </div>
+
+                <!-- Text 3 -->
+                <div class="slide-text" id="slide-txt-2">
+                    <div class="slide-tag"><i class="fa-solid fa-brain"></i> Data Science Engine</div>
+                    <h2 class="slide-title">AI Credit Scoring kwa Kila Mwanachama</h2>
+                    <p class="slide-desc">Algoriti yetu ya Python inachanganua nidhamu ya ulipaji (Alama 0-100) kuzuia madeni sugu kabla hayajatokea.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Alama 0–100 za Uaminifu</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Kinga ya Madeni Sugu</span>
+                    </div>
+                </div>
+
+                <!-- Text 4 -->
+                <div class="slide-text" id="slide-txt-3">
+                    <div class="slide-tag"><i class="fa-solid fa-handshake"></i> Mikopo & Wadhamini</div>
+                    <h2 class="slide-title">Utoaji Mikopo Wenye Wadhamini Halisi</h2>
+                    <p class="slide-desc">Wadhamini wanathibitishwa kidijitali kwa thamani ya hisa zao. Salama kwa kikundi na salama kwa mkopaji mwenyewe.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Hadi Mara 3 ya Hisa</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Uidhinishaji wa Haraka</span>
+                    </div>
+                </div>
+
+                <!-- Text 5 -->
+                <div class="slide-text" id="slide-txt-4">
+                    <div class="slide-tag"><i class="fa-solid fa-mobile-screen-button"></i> FinTech ya Simu</div>
+                    <h2 class="slide-title">Ushirikiano wa M-Pesa & Tigo Pesa</h2>
+                    <p class="slide-desc">Weka akiba, nunua hisa, na lipa marejesho ya mikopo yako ukiwa popote nchini Tanzania kupitia huduma za fedha za simu.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Lipa Namba & M-Pesa</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Uthibitisho Papo Hapo</span>
+                    </div>
+                </div>
+
+                <!-- Text 6 -->
+                <div class="slide-text" id="slide-txt-5">
+                    <div class="slide-tag"><i class="fa-solid fa-chart-line"></i> Mkutano Mkuu</div>
+                    <h2 class="slide-title">Gawio la Mwaka kwa Mbofyo Mmoja</h2>
+                    <p class="slide-desc">Gawanya faida na riba ya mwaka kwa uadilifu kamili. Pakua taarifa kamili ya Excel kwa ajili ya Mkutano Mkuu wa Mwaka kwa sekunde.</p>
+                    <div class="feature-pills">
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Excel Export Mara Moja</span>
+                        <span class="feature-pill"><i class="fa-solid fa-check"></i> Hesabu Sahihi ya Gawio</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer: 6 Indicators and Arrows -->
+            <div class="showcase-footer">
+                <div class="slider-indicators">
+                    <div class="slider-dot active" onclick="goToSlide(0)"></div>
+                    <div class="slider-dot" onclick="goToSlide(1)"></div>
+                    <div class="slider-dot" onclick="goToSlide(2)"></div>
+                    <div class="slider-dot" onclick="goToSlide(3)"></div>
+                    <div class="slider-dot" onclick="goToSlide(4)"></div>
+                    <div class="slider-dot" onclick="goToSlide(5)"></div>
+                </div>
+
+                <div class="slider-nav-btns">
+                    <button class="btn-nav-arrow" onclick="prevSlide()"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button class="btn-nav-arrow" onclick="nextSlide()"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RIGHT SIDE: LOGIN FORM CARD ==================== -->
+        <div class="form-pane">
+            <div class="form-header">
+                <h1 class="title">Hi There!</h1>
+                <p class="subtitle">Please enter your required details</p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-error">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="social-buttons">
+                <button type="button" class="btn-social" id="btnGoogleAuth" onclick="triggerGoogleAuth()">
+                    <svg style="width: 18px; height: 18px; margin-right: 8px;" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                    </svg>
+                    <span style="font-weight: 600;">Google</span>
+                </button>
+                <button type="button" class="btn-social" onclick="triggerAppleAuth()">
+                    <i class="fa-brands fa-apple me-2 fs-5"></i>
+                    <span style="font-weight: 600;">Apple</span>
+                </button>
+            </div>
+
+            <div class="divider">
+                <span>au / or</span>
+            </div>
+
+            <!-- ==================== EXECUTIVE LOGIN FORM ==================== -->
+            <form method="POST" action="{% url 'login' %}" id="loginForm">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label class="form-input-label">Barua Pepe au Namba ya Simu</label>
+                    <div class="input-with-icon">
+                        <i class="fa-solid fa-user-shield input-icon-left"></i>
+                        <input type="text" name="identifier" id="login-identifier" class="input-control ps-5" placeholder="07XXXXXXXX au barua@pepe.com" autocomplete="username" required autofocus>
+                    </div>
+                </div>
+
+                <div class="form-group mb-2">
+                    <label class="form-input-label">Nenosiri</label>
+                    <div class="password-wrapper input-with-icon">
+                        <i class="fa-solid fa-lock input-icon-left"></i>
+                        <input type="password" id="login-password" name="password" class="input-control ps-5" placeholder="Weka nenosiri lako" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('login-password', 'login-eye-icon')" title="Onyesha / Ficha Nenosiri">
+                            <i class="fa-regular fa-eye" id="login-eye-icon"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="forgot-link-wrapper d-flex justify-content-between align-items-center mb-3">
+                    <a href="javascript:void(0)" onclick="openOtpLoginModal()" class="forgot-link">
+                        <i class="fa-solid fa-shield-halved text-info me-1"></i> Ingia kwa Verification Code
+                    </a>
+                    <a href="javascript:void(0)" onclick="handleForgotPassword()" class="forgot-link">
+                        Umesahau Nenosiri?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn-primary-glow" id="loginSubmitBtn">
+                    <i class="fa-solid fa-arrow-right-to-bracket me-2"></i>Ingia kwenye Mfumo
+                </button>
+            </form>
+
+            <!-- Fixed Explicit Link to /register/ -->
+            <div class="auth-footer">
+                Huna akaunti? <a href="/register/">Jisajili Hapa (Sign Up)</a>
+            </div>
+
+            <div class="legal-links">
+                <a href="#">Sheria na Vigezo</a> &bull; <a href="#">Sera ya Faragha</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== GOOGLE AUTH MODAL (Instant OAuth & Account Chooser) ==================== -->
+    <div id="googleAuthModal" class="google-modal-overlay">
+        <div class="google-modal-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div class="d-flex align-items-center gap-2">
+                    <svg style="width: 22px; height: 22px;" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+                    </svg>
+                    <h5 class="text-white fw-bold mb-0" style="font-family: 'Outfit', sans-serif; font-size: 17px;">Ingia kupitia Google</h5>
+                </div>
+                <button type="button" class="btn-close btn-close-white" onclick="closeGoogleAuthModal()" style="filter: invert(1); opacity: 0.6;"></button>
+            </div>
+            
+            <p class="text-secondary small mb-3" style="font-size: 13px;">Chagua akaunti ya Google unayotaka kuingia nayo kwenye KobaFlow:</p>
+
+            <a href="{% url 'google_callback' %}?demo_login=1&email=juma%40vicoba.co.tz&first_name=Juma&last_name=Ally" class="google-account-item">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 38px; height: 38px; background: #ea4335; font-size: 15px;">J</div>
+                <div>
+                    <div class="fw-bold" style="font-size: 13.5px;">Juma Ally (Mwenyekiti)</div>
+                    <div class="text-secondary" style="font-size: 11.5px;">juma@vicoba.co.tz</div>
+                </div>
+            </a>
+
+            <a href="{% url 'google_callback' %}?demo_login=1&email=asha%40vicoba.co.tz&first_name=Asha&last_name=Ramadhani" class="google-account-item">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 38px; height: 38px; background: #34a853; font-size: 15px;">A</div>
+                <div>
+                    <div class="fw-bold" style="font-size: 13.5px;">Asha Ramadhani (Mweka Hazina)</div>
+                    <div class="text-secondary" style="font-size: 11.5px;">asha@vicoba.co.tz</div>
+                </div>
+            </a>
+
+            <a href="{% url 'google_callback' %}?demo_login=1&email=baraka%40vicoba.co.tz&first_name=Baraka&last_name=Mwita" class="google-account-item">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 38px; height: 38px; background: #4285f4; font-size: 15px;">B</div>
+                <div>
+                    <div class="fw-bold" style="font-size: 13.5px;">Baraka Mwita (Katibu)</div>
+                    <div class="text-secondary" style="font-size: 11.5px;">baraka@vicoba.co.tz</div>
+                </div>
+            </a>
+
+            <a href="{% url 'google_callback' %}?demo_login=1&email=neema%40vicoba.co.tz&first_name=Neema&last_name=Christopher" class="google-account-item">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white" style="width: 38px; height: 38px; background: #9333ea; font-size: 15px;">N</div>
+                <div>
+                    <div class="fw-bold" style="font-size: 13.5px;">Neema Christopher (Mwanachama)</div>
+                    <div class="text-secondary" style="font-size: 11.5px;">neema@vicoba.co.tz</div>
+                </div>
+            </a>
+
+            <!-- Custom Google Email Input -->
+            <div class="mt-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.08);">
+                <label class="form-input-label">Au ingiza Barua Pepe nyingine ya Google:</label>
+                <div class="d-flex gap-2">
+                    <input type="email" id="customGoogleEmail" class="input-control" placeholder="jina@gmail.com" style="padding: 10px 14px; font-size: 13px;">
+                    <button type="button" class="btn btn-primary px-3 rounded-pill" onclick="submitCustomGoogleLogin()" style="background: linear-gradient(135deg, #38bdf8, #6366f1); border: none;">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== ULTRA-MODERN LOGIN LOADING OVERLAY ==================== -->
+    <div id="loginLoadingOverlay">
+        <div class="loading-loader-box">
+            <div class="loading-glow-center"></div>
+            <div class="orbit-ring-outer"></div>
+            <div class="orbit-ring-inner"></div>
+            <div class="loading-brand-emblem">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="loading-text-wrap">
+            <div class="loading-system-name">KobaFlow Intelligence</div>
+            <div class="loading-status-msg" id="loadingStatusText">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>Inathibitisha usalama wa akaunti...</span>
+            </div>
+            <div class="loading-progress-track">
+                <div class="loading-progress-bar" id="loadingProgressBar"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive Auto-Slide & Login Animation JavaScript -->
+    <script>
+        let currentSlide = 0;
+        const totalSlides = 6;
+        let slideInterval;
+
+        function updateSlide(index) {
+            for (let i = 0; i < totalSlides; i++) {
+                const img = document.getElementById(`slide-img-${i}`);
+                const txt = document.getElementById(`slide-txt-${i}`);
+                const dots = document.querySelectorAll('.slider-dot');
+
+                if (img) img.classList.remove('active');
+                if (txt) txt.classList.remove('active');
+                if (dots[i]) dots[i].classList.remove('active');
+            }
+
+            const activeImg = document.getElementById(`slide-img-${index}`);
+            const activeTxt = document.getElementById(`slide-txt-${index}`);
+            const activeDot = document.querySelectorAll('.slider-dot')[index];
+
+            if (activeImg) activeImg.classList.add('active');
+            if (activeTxt) activeTxt.classList.add('active');
+            if (activeDot) activeDot.classList.add('active');
+
+            currentSlide = index;
+        }
+
+        function nextSlide() {
+            let next = (currentSlide + 1) % totalSlides;
+            updateSlide(next);
+            resetTimer();
+        }
+
+        function prevSlide() {
+            let prev = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateSlide(prev);
+            resetTimer();
+        }
+
+        function goToSlide(index) {
+            updateSlide(index);
+            resetTimer();
+        }
+
+        function startTimer() {
+            slideInterval = setInterval(nextSlide, 4500);
+        }
+
+        function resetTimer() {
+            clearInterval(slideInterval);
+            startTimer();
+        }
+
+        startTimer();
+
+        // Password visibility toggle
+        function togglePasswordVisibility(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+
+        // ==================== GOOGLE AUTH ====================
+        function triggerGoogleAuth() {
+            // Live official Google OAuth flow
+            showLoginLoading('Inaelekeza kwenye Google Sign-In rasmi...', 50);
+            window.location.href = "{% url 'google_login' %}";
+        }
+
+        function openGoogleDemoModal() {
+            const modal = document.getElementById('googleAuthModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeGoogleAuthModal() {
+            const modal = document.getElementById('googleAuthModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function submitCustomGoogleLogin() {
+            const emailInput = document.getElementById('customGoogleEmail');
+            const email = emailInput ? emailInput.value.trim() : '';
+            if (!email || !email.includes('@')) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Barua Pepe Inahitajika',
+                    text: 'Tafadhali weka barua pepe sahihi ya Google (mfano: mtumiaji@gmail.com)',
+                    background: '#0f172a',
+                    color: '#ffffff'
+                });
+                return;
+            }
+            window.location.href = "{% url 'google_callback' %}?demo_login=1&email=" + encodeURIComponent(email);
+        }
+
+        function triggerAppleAuth() {
+            Swal.fire({
+                icon: 'info',
+                title: 'Apple Sign-In',
+                text: 'Huduma ya Apple Sign-In itapatikana hivi karibuni kwenye vifaa vyote vya iOS.',
+                background: '#0f172a',
+                color: '#ffffff'
+            });
+        }
+
+        // ==================== ULTRA-MODERN VERIFICATION CODE & LOADING OVERLAY ====================
+        function showLoginLoading(msg, progressPercent) {
+            const overlay = document.getElementById('loginLoadingOverlay');
+            const statusText = document.getElementById('loadingStatusText');
+            const progressBar = document.getElementById('loadingProgressBar');
+            overlay.classList.add('active');
+            if (statusText) statusText.innerHTML = `<i class="fa-solid fa-shield-halved"></i> <span>${msg}</span>`;
+            if (progressBar) progressBar.style.width = `${progressPercent}%`;
+        }
+
+        function hideLoginLoading() {
+            const overlay = document.getElementById('loginLoadingOverlay');
+            overlay.classList.remove('active');
+        }
+
+        function openOtpLoginModal() {
+            const currentId = document.getElementById('login-identifier') ? document.getElementById('login-identifier').value.trim() : '';
+            Swal.fire({
+                title: 'Ingia kwa Verification Code',
+                text: 'Weka barua pepe au namba yako ya simu kupokea kodi ya tarakimu 6:',
+                input: 'text',
+                inputValue: currentId,
+                inputPlaceholder: '07XXXXXXXX au barua@pepe.com',
+                showCancelButton: true,
+                confirmButtonText: '<i class="fa-solid fa-paper-plane me-1"></i> Tuma Kodi ya Usalama',
+                cancelButtonText: 'Ghairi',
+                background: '#0f172a',
+                color: '#ffffff',
+                confirmButtonColor: '#38bdf8',
+                cancelButtonColor: '#334155',
+                preConfirm: (val) => {
+                    if (!val || !val.trim()) {
+                        Swal.showValidationMessage('Tafadhali weka barua pepe au namba ya simu');
+                        return false;
+                    }
+                    return val.trim();
+                }
+            }).then((result) => {
+                if (result.isConfirmed && result.value) {
+                    requestOtpAndOpenVerifyPage(result.value);
+                }
+            });
+        }
+
+        function requestOtpAndOpenVerifyPage(identifier) {
+            showLoginLoading('Inatafuta akaunti na kutuma kodi ya usalama...', 40);
+            const formData = new FormData();
+            formData.append('identifier', identifier);
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+            fetch("{% url 'send_otp' %}", {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrfToken },
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                hideLoginLoading();
+                if (data.success) {
+                    // Smooth transition to dedicated split-screen 6-digit verification page!
+                    window.location.href = "{% url 'verify_otp_page' %}";
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Imeshindwa Kutuma Kodi',
+                        text: data.message,
+                        background: '#0f172a',
+                        color: '#ffffff'
+                    });
+                }
+            })
+            .catch(err => {
+                hideLoginLoading();
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Hitilafu ya Mtandao',
+                    text: 'Kuna tatizo la mtandao wakati wa kutuma kodi. Tafadhali jaribu tena.',
+                    background: '#0f172a',
+                    color: '#ffffff'
+                });
+            });
+        }
+
+        function handleForgotPassword() {
+            Swal.fire({
+                icon: 'info',
+                title: 'Umesahau Nenosiri?',
+                html: '<p style="font-size: 14px; line-height: 1.6; color: #cbd5e1;">Unaweza kuingia moja kwa moja bila nenosiri kwa kutumia <strong>Verification Code</strong> inayotumwa kwenye barua pepe yako.<br><br>Au wasiliana na Msimamizi/Katibu wa kikundi chako kubadili nenosiri.</p>',
+                showCancelButton: true,
+                confirmButtonText: '<i class="fa-solid fa-paper-plane me-1"></i> Tumia Verification Code',
+                cancelButtonText: 'Sawa',
+                background: '#0f172a',
+                color: '#ffffff',
+                confirmButtonColor: '#38bdf8',
+                cancelButtonColor: '#334155'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    openOtpLoginModal();
+                }
+            });
+        }
+
+        // ==================== ULTRA-MODERN PASSWORD LOGIN FORM HANDLER ====================
+        const loginForm = document.getElementById('loginForm');
+        let isSubmittingPassword = false;
+
+        if (loginForm) {
+            loginForm.addEventListener('submit', function(e) {
+                if (isSubmittingPassword) return;
+
+                const identifierInput = document.getElementById('login-identifier');
+                const passwordInput = document.getElementById('login-password');
+
+                if (!identifierInput.value.trim() || !passwordInput.value.trim()) {
+                    return; // Let browser HTML5 validation fire
+                }
+
+                e.preventDefault();
+                isSubmittingPassword = true;
+
+                // Display loading screen
+                const overlay = document.getElementById('loginLoadingOverlay');
+                const statusText = document.getElementById('loadingStatusText');
+                const progressBar = document.getElementById('loadingProgressBar');
+
+                overlay.classList.add('active');
+                progressBar.style.width = '30%';
+
+                // Sequence of dynamic messages for authentic fintech feel
+                setTimeout(() => {
+                    progressBar.style.width = '65%';
+                    statusText.innerHTML = '<i class="fa-solid fa-user-lock"></i> <span>Inatambua jukumu na mamlaka...</span>';
+                }, 600);
+
+                setTimeout(() => {
+                    progressBar.style.width = '95%';
+                    statusText.innerHTML = '<i class="fa-solid fa-chart-line"></i> <span>Inafungua dashibodi yako...</span>';
+                }, 1300);
+
+                // Submit naturally after 1.8 seconds animation
+                setTimeout(() => {
+                    loginForm.submit();
+                }, 1800);
+            });
+        }
+    </script>
+</body>
+</html>

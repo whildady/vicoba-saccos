@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if title %}{{ title }}{% else %}Utawala wa Hifadhidata{% endif %} | KobaFlow{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'analytics:system_admin' %}" style="display: inline-flex; align-items: center; gap: 10px; text-decoration: none;">
+        <span style="font-family: 'Outfit', sans-serif; font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px;">
+            KobaFlow <span style="background: linear-gradient(135deg, #38bdf8, #6366f1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 14px; font-weight: 800;">CONSOLE</span>
+        </span>
+    </a>
+</div>
+{% endblock %}

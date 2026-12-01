@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Data Science Risk Assessment | KobaFlow{% endblock %}
+{% block page_title %}Tathmini ya Hatari ya Mikopo (Data Science Credit Risk Assessment){% endblock %}
+
+{% block content %}
+<div class="glass-card p-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 pb-3 border-bottom" style="border-color: rgba(255,255,255,0.08) !important;">
+        <div class="d-flex align-items-center gap-3">
+            <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+                <h5 class="fw-bold text-white mb-1"><i class="fa-solid fa-brain text-info me-2"></i>Tathmini ya Data Science ya Alama za Mikopo (Credit Score)</h5>
+                <p class="text-secondary small mb-0">Inakokotoa uwezo wa kulipa kwa kutumia takwimu za akiba, hisa, na historia ya marejesho kwa Python/Pandas algorithm.</p>
+            </div>
+        </div>
+
+        <a href="{% url 'analytics:export_excel' %}" class="btn-glow-cyan py-1.5 px-3 small">
+            <i class="fa-solid fa-file-excel me-1"></i> Pakua Ripoti ya Excel
+        </a>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+            <thead>
+                <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                    <th>Mwanachama</th>
+                    <th>Hisa Zote</th>
+                    <th>Thamani ya Hisa</th>
+                    <th>Deni Lililopo</th>
+                    <th>Credit Score (0-100)</th>
+                    <th>Kiwango cha Hatari</th>
+                    <th class="text-end">Ushauri wa Mfumo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in member_scores %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="user-avatar-circle" style="width: 36px; height: 36px; font-size: 13px;">
+                                {% if item.member.profile_picture %}
+                                    <img src="{{ item.member.profile_picture.url }}" alt="{{ item.full_name }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                                {% else %}
+                                    {{ item.full_name|slice:":1"|upper }}
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="fw-bold text-white">{{ item.full_name }}</div>
+                                <div class="text-secondary small"><code>{{ item.member_number }}</code></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ item.total_shares }} hisa</td>
+                    <td>TZS {{ item.total_shares_value|floatformat:0 }}</td>
+                    <td>
+                        {% if item.total_outstanding_debt > 0 %}
+                            <strong class="text-warning">TZS {{ item.total_outstanding_debt|floatformat:0 }}</strong>
+                        {% else %}
+                            <span class="text-success small">Hana Deni</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px;">
+                                <div class="progress-bar bg-{{ item.badge_color }}" style="width: {{ item.credit_score }}%;"></div>
+                            </div>
+                            <span class="fw-bold text-{{ item.badge_color }} small">{{ item.credit_score }}%</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-{{ item.badge_color }}-subtle text-{{ item.badge_color }} border border-{{ item.badge_color }} px-2 py-1">
+                            {{ item.rating }}
+                        </span>
+                    </td>
+                    <td class="text-end">
+                        {% if item.credit_score >= 80 %}
+                            <span class="text-success small"><i class="fa-solid fa-circle-check"></i> Anafaa Kukopeshwa</span>
+                        {% elif item.credit_score >= 60 %}
+                            <span class="text-info small"><i class="fa-solid fa-circle-info"></i> Inahitaji Wadhamini 2</span>
+                        {% else %}
+                            <span class="text-danger small"><i class="fa-solid fa-triangle-exclamation"></i> Hatari Kubwa (Zuia)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

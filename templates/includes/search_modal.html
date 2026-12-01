@@ -1,0 +1,321 @@
+<!-- ==================== SPOTLIGHT GLOBAL SEARCH MODAL ==================== -->
+<div class="modal fade" id="globalSearchModal" tabindex="-1" aria-hidden="true" style="z-index: 1070;">
+    <div class="modal-dialog modal-dialog-centered modal-lg" style="max-width: 720px;">
+        <div class="modal-content glass-card p-0" style="background: rgba(11, 19, 41, 0.96) !important; border: 1px solid rgba(56, 189, 248, 0.25) !important; border-radius: 24px; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.9), 0 0 50px -10px rgba(56, 189, 248, 0.25) !important; overflow: hidden;">
+            
+            <!-- 1. Top Search Header Input -->
+            <div class="p-3 border-bottom d-flex align-items-center gap-3" style="border-color: rgba(255, 255, 255, 0.08) !important; background: rgba(15, 23, 42, 0.8);">
+                <i class="fa-solid fa-magnifying-glass text-info fs-5 ps-2"></i>
+                <input type="text" 
+                       id="globalSearchInput" 
+                       class="form-control border-0 text-white bg-transparent shadow-none fs-5 py-1" 
+                       placeholder="Tafuta chochote (Mwanachama, Mkopo, NIDA, Muamala, Ukurasa)..." 
+                       autocomplete="off"
+                       style="outline: none;">
+                
+                <button type="button" class="btn btn-sm btn-glass text-secondary px-2 py-1" id="searchClearBtn" onclick="clearSearchInput()" style="display: none;" title="Futa">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+
+                <div class="d-none d-sm-flex align-items-center gap-1">
+                    <kbd class="badge bg-dark border border-secondary text-secondary" style="font-size: 11px; cursor: pointer;" data-bs-dismiss="modal">ESC</kbd>
+                </div>
+            </div>
+
+            <!-- 2. Category Filter Pills -->
+            <div class="px-3 py-2 border-bottom d-flex align-items-center gap-2 overflow-auto category-filters-scroll" style="border-color: rgba(255, 255, 255, 0.05) !important; background: rgba(15, 23, 42, 0.4);">
+                <button type="button" class="btn btn-sm btn-glass py-1 px-3 small filter-chip active" data-cat="all" onclick="setSearchFilter('all')">
+                    <i class="fa-solid fa-globe me-1"></i> Wote (All)
+                </button>
+                <button type="button" class="btn btn-sm btn-glass py-1 px-3 small filter-chip" data-cat="members" onclick="setSearchFilter('members')">
+                    <i class="fa-solid fa-users me-1 text-primary"></i> Wanachama
+                </button>
+                <button type="button" class="btn btn-sm btn-glass py-1 px-3 small filter-chip" data-cat="loans" onclick="setSearchFilter('loans')">
+                    <i class="fa-solid fa-scale-balanced me-1 text-warning"></i> Mikopo
+                </button>
+                <button type="button" class="btn btn-sm btn-glass py-1 px-3 small filter-chip" data-cat="finance" onclick="setSearchFilter('finance')">
+                    <i class="fa-solid fa-coins me-1 text-success"></i> Miamala & Hisa
+                </button>
+                <button type="button" class="btn btn-sm btn-glass py-1 px-3 small filter-chip" data-cat="pages" onclick="setSearchFilter('pages')">
+                    <i class="fa-solid fa-compass me-1 text-info"></i> Kurasa za Mfumo
+                </button>
+            </div>
+
+            <!-- 3. Dynamic Results Area -->
+            <div class="p-3" id="searchResultsArea" style="max-height: 440px; overflow-y: auto;">
+                <!-- Loading Spinner (hidden by default) -->
+                <div id="searchLoading" class="text-center py-4" style="display: none;">
+                    <div class="spinner-border text-info spinner-border-sm me-2" role="status"></div>
+                    <span class="text-secondary small">Inatafuta kwenye mfumo mzima...</span>
+                </div>
+
+                <!-- Results List Container -->
+                <div id="searchResultsList" class="d-flex flex-direction-column flex-column gap-2">
+                    <!-- Populated dynamically via JavaScript -->
+                </div>
+
+                <!-- Empty State (hidden by default) -->
+                <div id="searchEmptyState" class="text-center py-5" style="display: none;">
+                    <div class="mb-3">
+                        <i class="fa-solid fa-magnifying-glass-arrow-right text-secondary fs-1" style="opacity: 0.5;"></i>
+                    </div>
+                    <h6 class="text-white fw-bold mb-1">Hakuna Matokeo Yaliyopatikana</h6>
+                    <p class="text-secondary small mb-0">Jaribu kuandika jina tofauti, namba ya simu, au namba ya NIDA/mkopo.</p>
+                </div>
+            </div>
+
+            <!-- 4. Modal Footer with Keyboard Navigation Hints -->
+            <div class="px-3 py-2.5 border-top d-flex justify-content-between align-items-center" style="border-color: rgba(255, 255, 255, 0.08) !important; background: rgba(15, 23, 42, 0.85); font-size: 11.5px; color: var(--text-muted);">
+                <div class="d-flex align-items-center gap-3">
+                    <span><kbd class="badge bg-dark border border-secondary text-secondary px-1.5 py-0.5"><i class="fa-solid fa-arrow-up"></i></kbd> <kbd class="badge bg-dark border border-secondary text-secondary px-1.5 py-0.5"><i class="fa-solid fa-arrow-down"></i></kbd> Sogeza</span>
+                    <span><kbd class="badge bg-dark border border-secondary text-secondary px-1.5 py-0.5">Enter</kbd> Fungua</span>
+                    <span><kbd class="badge bg-dark border border-secondary text-secondary px-1.5 py-0.5">ESC</kbd> Funga</span>
+                </div>
+                <div id="searchResultsCount" class="text-info fw-bold">
+                    KobaFlow Universal Search
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .search-result-item {
+        background: rgba(30, 41, 59, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        padding: 10px 14px;
+        cursor: pointer;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .search-result-item:hover, .search-result-item.selected {
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(99, 102, 241, 0.2));
+        border-color: rgba(56, 189, 248, 0.4);
+        transform: translateX(4px);
+    }
+    .search-result-item .item-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+    .filter-chip.active {
+        background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%) !important;
+        color: #ffffff !important;
+        border-color: transparent !important;
+    }
+    .category-filters-scroll::-webkit-scrollbar {
+        display: none;
+    }
+    .category-filters-scroll {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+</style>
+
+<script>
+let currentSearchCategory = 'all';
+let searchDebounceTimer = null;
+let currentSelectedIndex = -1;
+let currentResults = [];
+
+function openGlobalSearchModal() {
+    const modalEl = document.getElementById('globalSearchModal');
+    if (!modalEl) return;
+    const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+    modal.show();
+
+    setTimeout(() => {
+        const input = document.getElementById('globalSearchInput');
+        if (input) {
+            input.focus();
+            if (!input.value.trim()) {
+                fetchSearchResults('');
+            }
+        }
+    }, 200);
+}
+
+function clearSearchInput() {
+    const input = document.getElementById('globalSearchInput');
+    if (input) {
+        input.value = '';
+        document.getElementById('searchClearBtn').style.display = 'none';
+        fetchSearchResults('');
+        input.focus();
+    }
+}
+
+function setSearchFilter(category) {
+    currentSearchCategory = category;
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+        if (btn.getAttribute('data-cat') === category) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+    const query = document.getElementById('globalSearchInput')?.value || '';
+    fetchSearchResults(query);
+}
+
+function fetchSearchResults(query) {
+    const loading = document.getElementById('searchLoading');
+    const emptyState = document.getElementById('searchEmptyState');
+    const resultsList = document.getElementById('searchResultsList');
+    const countLabel = document.getElementById('searchResultsCount');
+    const clearBtn = document.getElementById('searchClearBtn');
+
+    if (clearBtn) {
+        clearBtn.style.display = query.trim() ? 'block' : 'none';
+    }
+
+    if (loading) loading.style.display = 'block';
+    if (emptyState) emptyState.style.display = 'none';
+
+    fetch(`/global-search/?q=${encodeURIComponent(query)}&cat=${encodeURIComponent(currentSearchCategory)}`, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (loading) loading.style.display = 'none';
+        currentResults = data.results || [];
+        currentSelectedIndex = currentResults.length > 0 ? 0 : -1;
+
+        if (countLabel) {
+            countLabel.textContent = `Matokeo: ${data.total_count}`;
+        }
+
+        renderSearchResults(currentResults, query);
+    })
+    .catch(() => {
+        if (loading) loading.style.display = 'none';
+    });
+}
+
+function renderSearchResults(results, query) {
+    const resultsList = document.getElementById('searchResultsList');
+    const emptyState = document.getElementById('searchEmptyState');
+    if (!resultsList) return;
+
+    if (!results || results.length === 0) {
+        resultsList.innerHTML = '';
+        if (emptyState) emptyState.style.display = 'block';
+        return;
+    }
+
+    if (emptyState) emptyState.style.display = 'none';
+
+    // Group results by category
+    const grouped = {};
+    results.forEach((item, idx) => {
+        const cat = item.category || 'Mengineyo';
+        if (!grouped[cat]) grouped[cat] = [];
+        grouped[cat].push({ item, idx });
+    });
+
+    let html = '';
+    for (const [categoryName, items] of Object.entries(grouped)) {
+        html += `<div class="text-secondary small fw-bold text-uppercase mt-2 mb-1 px-1" style="font-size: 11px; letter-spacing: 0.6px;"><i class="fa-solid fa-layer-group me-1 text-info"></i> ${categoryName}</div>`;
+        items.forEach(({ item, idx }) => {
+            const isSelected = idx === currentSelectedIndex ? 'selected' : '';
+            const badgeColor = item.badge_color || 'info';
+            html += `
+                <a href="${item.url}" class="search-result-item ${isSelected}" data-index="${idx}">
+                    <div class="d-flex align-items-center gap-3 overflow-hidden">
+                        <div class="item-icon" style="background: rgba(56, 189, 248, 0.15); color: var(--glow-cyan); border: 1px solid rgba(56, 189, 248, 0.3);">
+                            <i class="${item.icon || 'fa-solid fa-file'}"></i>
+                        </div>
+                        <div class="overflow-hidden">
+                            <div class="fw-bold text-white small text-truncate">${item.title}</div>
+                            <div class="text-secondary small text-truncate" style="font-size: 11.5px;">${item.subtitle}</div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                        ${item.badge ? `<span class="badge rounded-pill bg-${badgeColor}-subtle text-${badgeColor} border border-${badgeColor} px-2 py-0.5" style="font-size: 10px;">${item.badge}</span>` : ''}
+                        <i class="fa-solid fa-chevron-right text-secondary small" style="opacity: 0.6;"></i>
+                    </div>
+                </a>
+            `;
+        });
+    }
+
+    resultsList.innerHTML = html;
+}
+
+// Keyboard Listeners for Global Spotlight (Ctrl + K / Arrow keys / Enter)
+document.addEventListener('keydown', function(e) {
+    // 1. Open with Ctrl+K or Cmd+K
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalSearchModal();
+        return;
+    }
+
+    // 2. Open with '/' when not typing in another input
+    if (e.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        const modal = document.getElementById('globalSearchModal');
+        if (modal && !modal.classList.contains('show')) {
+            e.preventDefault();
+            openGlobalSearchModal();
+            return;
+        }
+    }
+
+    // 3. Arrow Down / Up navigation inside search modal
+    const searchModal = document.getElementById('globalSearchModal');
+    if (searchModal && searchModal.classList.contains('show')) {
+        const items = searchModal.querySelectorAll('.search-result-item');
+        if (items.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            currentSelectedIndex = (currentSelectedIndex + 1) % items.length;
+            updateHighlightedItem(items);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            currentSelectedIndex = (currentSelectedIndex - 1 + items.length) % items.length;
+            updateHighlightedItem(items);
+        } else if (e.key === 'Enter') {
+            if (currentSelectedIndex >= 0 && items[currentSelectedIndex]) {
+                e.preventDefault();
+                items[currentSelectedIndex].click();
+            }
+        }
+    }
+});
+
+function updateHighlightedItem(items) {
+    items.forEach((item, index) => {
+        if (index === currentSelectedIndex) {
+            item.classList.add('selected');
+            item.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        } else {
+            item.classList.remove('selected');
+        }
+    });
+}
+
+// Live typing listener with debounce (200ms)
+document.addEventListener('DOMContentLoaded', function() {
+    const input = document.getElementById('globalSearchInput');
+    if (input) {
+        input.addEventListener('input', function() {
+            clearTimeout(searchDebounceTimer);
+            const query = this.value;
+            searchDebounceTimer = setTimeout(() => {
+                fetchSearchResults(query);
+            }, 180);
+        });
+    }
+});
+</script>

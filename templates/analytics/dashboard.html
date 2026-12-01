@@ -1,0 +1,700 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | KobaFlow Smart VICOBA{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero-stat-card {
+        padding: 24px;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .hero-stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 25px 45px -10px rgba(0, 0, 0, 0.7);
+    }
+    .stat-glow-blob {
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        top: -40px;
+        right: -40px;
+        border-radius: 50%;
+        filter: blur(40px);
+        opacity: 0.25;
+        pointer-events: none;
+    }
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+    .stat-val {
+        font-family: 'Outfit', sans-serif;
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+    .table-dark-glass {
+        color: #e2e8f0;
+    }
+    .table-dark-glass th {
+        background: rgba(30, 41, 59, 0.5) !important;
+        color: #94a3b8;
+        font-weight: 600;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 16px 20px;
+    }
+    .table-dark-glass td {
+        background: transparent !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        padding: 18px 20px;
+        vertical-align: middle;
+        font-size: 13.5px;
+    }
+    .table-dark-glass tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.03) !important;
+    }
+    .member-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2));
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        color: #38bdf8;
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .progress-bar-glow {
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+    }
+    .badge-pill-status {
+        border-radius: 20px;
+        padding: 6px 14px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Header Section -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 mb-4">
+        <div class="d-flex align-items-center gap-3">
+            <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div>
+                <h1 class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    Muhtasari Mkuu (Financial Intelligence)
+                </h1>
+                <p class="text-secondary small mb-0">
+                    Real-time liquidity, member credit reliability, and automated portfolio monitoring
+                </p>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn-glow-cyan py-2 px-3 small" data-bs-toggle="modal" data-bs-target="#adminNewMemberModal">
+                <i class="fa-solid fa-user-plus"></i> + Sajili Mwanachama Mpya
+            </button>
+            <a href="{% url 'loans:secretary_portal' %}" class="btn-glass py-2 px-3 small">
+                <i class="fa-solid fa-scale-balanced text-warning me-1"></i> Idhini ya Mikopo <span class="badge bg-warning text-dark ms-1">{{ pending_loans_count }}</span>
+            </a>
+            <a href="{% url 'savings:treasury_portal' %}" class="btn-glass py-2 px-3 small">
+                <i class="fa-solid fa-vault text-success me-1"></i> Dawati la Hazina
+            </a>
+            <a href="{% url 'analytics:export_excel' %}" class="btn-glass py-2 px-3 small">
+                <i class="fa-solid fa-file-excel text-success me-1"></i> Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 Modern Stat Cards matching Floxly FinTech Style -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Total Share Capital -->
+        <div class="col-xxl-3 col-xl-3 col-lg-6 col-md-6 col-12">
+            <div class="glass-card hero-stat-card">
+                <div class="stat-glow-blob" style="background: #38bdf8;"></div>
+                <div class="stat-icon" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
+                    <i class="fa-solid fa-coins"></i>
+                </div>
+                <div class="text-secondary small fw-semibold text-uppercase" style="letter-spacing: 0.5px;">
+                    Total Share Capital (Hisa)
+                </div>
+                <div class="stat-val text-white mt-1">
+                    TZS {{ summary.total_share_capital|floatformat:0 }}
+                </div>
+                <div class="text-secondary small mt-2">
+                    <span class="text-info fw-semibold"><i class="fa-solid fa-shield"></i> Core Equity</span> &bull; Dividend base
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Active Loans -->
+        <div class="col-xxl-3 col-xl-3 col-lg-6 col-md-6 col-12">
+            <div class="glass-card hero-stat-card">
+                <div class="stat-glow-blob" style="background: #10b981;"></div>
+                <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                </div>
+                <div class="text-secondary small fw-semibold text-uppercase" style="letter-spacing: 0.5px;">
+                    Active Loans Disbursed
+                </div>
+                <div class="stat-val text-white mt-1">
+                    TZS {{ summary.total_loans_disbursed|floatformat:0 }}
+                </div>
+                <div class="text-secondary small mt-2">
+                    Balance: <span class="text-success fw-semibold">TZS {{ summary.current_outstanding_balance|floatformat:0 }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Projected Interest / Gawio -->
+        <div class="col-xxl-3 col-xl-3 col-lg-6 col-md-6 col-12">
+            <div class="glass-card hero-stat-card">
+                <div class="stat-glow-blob" style="background: #818cf8;"></div>
+                <div class="stat-icon" style="background: rgba(129, 140, 248, 0.15); color: #818cf8;">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                </div>
+                <div class="text-secondary small fw-semibold text-uppercase" style="letter-spacing: 0.5px;">
+                    Projected Interest / Gawio
+                </div>
+                <div class="stat-val text-white mt-1">
+                    TZS {{ summary.projected_interest_earnings|floatformat:0 }}
+                </div>
+                <div class="text-secondary small mt-2">
+                    <span class="text-primary fw-semibold"><i class="fa-solid fa-pie-chart"></i> 10% Flat Rate</span> &bull; Year-end pool
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. Social Fund & PAR -->
+        <div class="col-xxl-3 col-xl-3 col-lg-6 col-md-6 col-12">
+            <div class="glass-card hero-stat-card">
+                <div class="stat-glow-blob" style="background: #f59e0b;"></div>
+                <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;">
+                    <i class="fa-solid fa-shield-heart"></i>
+                </div>
+                <div class="text-secondary small fw-semibold text-uppercase" style="letter-spacing: 0.5px;">
+                    Mfuko wa Jamii & PAR
+                </div>
+                <div class="stat-val text-white mt-1">
+                    TZS {{ summary.total_social_fund|floatformat:0 }}
+                </div>
+                <div class="text-secondary small mt-2">
+                    Portfolio at Risk: <span class="badge {% if summary.portfolio_at_risk_percent > 10 %}bg-danger{% else %}bg-warning text-dark{% endif %} px-2 py-1">{{ summary.portfolio_at_risk_percent }}%</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Science Credit Scoring & Member Ledger -->
+    <div class="glass-card overflow-hidden" id="risk-table">
+        <div class="p-4 d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 border-bottom" style="border-color: rgba(255, 255, 255, 0.08) !important;">
+            <div>
+                <h5 class="fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    <i class="fa-solid fa-brain text-info me-2"></i>Member Reliability & Credit Risk Assessment
+                </h5>
+                <p class="text-secondary small mb-0">Powered by Pandas creditworthiness algorithm & historical repayment metrics</p>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-secondary-subtle text-secondary border border-secondary px-3 py-2 rounded-pill">
+                    {{ total_members }} Wanachama Hai
+                </span>
+                <a href="{% url 'analytics:export_excel' %}" class="btn-glass py-2 px-3 small">
+                    <i class="fa-solid fa-download text-success"></i> Excel
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-dark-glass mb-0">
+                <thead>
+                    <tr>
+                        <th>Mwanachama</th>
+                        <th>Hisa (Shares)</th>
+                        <th>Thamani ya Hisa</th>
+                        <th>Deni Lililopo</th>
+                        <th style="min-width: 220px;">Data Science Credit Score</th>
+                        <th>Risk Assessment</th>
+                        <th class="text-end">Ukaguzi (Audit)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in member_scores %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="member-avatar">
+                                    {{ item.full_name|slice:":1" }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-white">{{ item.full_name }}</div>
+                                    <div class="text-secondary small">{{ item.member_number }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-dark border border-secondary px-2.5 py-1.5 rounded-pill text-light">
+                                {{ item.total_shares }} hisa
+                            </span>
+                        </td>
+                        <td class="text-white fw-semibold">
+                            TZS {{ item.total_shares_value|floatformat:0 }}
+                        </td>
+                        <td>
+                            {% if item.total_outstanding_debt > 0 %}
+                                <span class="text-danger fw-bold">TZS {{ item.total_outstanding_debt|floatformat:0 }}</span>
+                            {% else %}
+                                <span class="text-success small"><i class="fa-solid fa-circle-check"></i> Hakuna Deni</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fw-bold text-white small" style="min-width: 50px;">{{ item.credit_score }}/100</span>
+                                <div class="progress flex-grow-1" style="height: 7px; background: rgba(30, 41, 59, 0.8); border-radius: 10px;">
+                                    <div class="progress-bar progress-bar-glow bg-{{ item.badge_color }}" role="progressbar" style="width: {{ item.credit_score }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge-pill-status bg-{{ item.badge_color }}-subtle text-{{ item.badge_color }} border border-{{ item.badge_color }}">
+                                {{ item.rating }}
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1.5">
+                                <button type="button" class="btn btn-glass py-1 px-2.5 small text-info" data-bs-toggle="modal" data-bs-target="#memberDetailModal{{ item.member_id }}" title="Tazama Taarifa Kamili">
+                                    <i class="fa-solid fa-eye me-1"></i> Taarifa
+                                </button>
+                                {% if is_chairperson_or_admin %}
+                                <button type="button" class="btn btn-glass py-1 px-2.5 small text-primary" data-bs-toggle="modal" data-bs-target="#changeRoleModalDash{{ item.member_id }}" title="Teua / Badili Wadhifa">
+                                    <i class="fa-solid fa-user-shield"></i>
+                                </button>
+                                {% endif %}
+                                <button type="button" class="btn btn-glass py-1 px-2.5 small text-warning" data-bs-toggle="modal" data-bs-target="#editMemberModal{{ item.member_id }}" title="Hariri Mwanachama">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                {% if item.member.role == 'CHAIRPERSON' %}
+                                    {% if is_chairperson_or_admin %}
+                                    <button type="button" class="btn btn-glass py-1 px-2.5 small text-danger" data-bs-toggle="modal" data-bs-target="#deleteMemberModal{{ item.member_id }}" title="Futa Mwenyekiti (Admin Key Inahitajika)">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                    {% else %}
+                                    <span class="badge rounded-pill text-warning border border-warning px-2 py-1 small" style="background: rgba(245, 158, 11, 0.12);" title="Mwenyekiti hawezi kufutwa na watumiaji wengine">
+                                        <i class="fa-solid fa-shield-halved me-1"></i> Imelindwa
+                                    </span>
+                                    {% endif %}
+                                {% else %}
+                                <button type="button" class="btn btn-glass py-1 px-2.5 small text-danger" data-bs-toggle="modal" data-bs-target="#deleteMemberModal{{ item.member_id }}" title="Futa Mwanachama">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-secondary">
+                            <i class="fa-solid fa-users fa-3x mb-3 opacity-25"></i>
+                            <p>Hakuna wanachama waliosajiliwa bado.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL 1: ADMIN NEW MEMBER REGISTRATION ==================== -->
+<div class="modal fade" id="adminNewMemberModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-3 text-white border-secondary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-user-plus text-info me-2"></i>Sajili Mwanachama Mpya
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'analytics:dashboard' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_member">
+                <div class="modal-body">
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Jina la Kwanza *</label>
+                            <input type="text" name="first_name" class="glass-input" placeholder="mfano: Omari" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Jina la Ukoo *</label>
+                            <input type="text" name="last_name" class="glass-input" placeholder="mfano: Bakari" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Namba ya Simu (+255) *</label>
+                        <input type="text" name="phone_number" class="glass-input" placeholder="+255 7XX XXX XXX" required>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Namba ya NIDA (Hiari)</label>
+                            <input type="text" name="national_id" class="glass-input" placeholder="Namba ya NIDA">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Jukumu (Role) *</label>
+                            <select name="role" class="glass-input">
+                                <option value="MEMBER">👤 Mwanachama</option>
+                                <option value="TREASURER">💼 Mweka Hazina</option>
+                                <option value="SECRETARY">📋 Katibu</option>
+                                <option value="CHAIRPERSON">👑 Mwenyekiti</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Hisa za Mwanzo (Idadi)</label>
+                            <input type="number" name="initial_shares" class="glass-input" value="10" min="0">
+                            <div class="text-secondary small mt-1" style="font-size: 11px;">(TZS 10,000 kila hisa)</div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Nenosiri la Awali</label>
+                            <input type="text" name="password" class="glass-input" value="vicoba123" placeholder="Password">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Funga</button>
+                    <button type="submit" class="btn-glow-cyan">
+                        <i class="fa-solid fa-check me-1"></i> Sajili Mwanachama Sasa
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALS 2: MEMBER FULL FINANCIAL PROFILE MODALS ==================== -->
+{% for item in member_scores %}
+<div class="modal fade" id="memberDetailModal{{ item.member_id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content glass-card p-4 text-white border-secondary">
+            <!-- Modal Header -->
+            <div class="modal-header border-0 pb-2">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="member-avatar fs-5" style="width: 48px; height: 48px;">
+                        {{ item.full_name|slice:":1" }}
+                    </div>
+                    <div>
+                        <h4 class="fw-bold mb-0 text-white" style="font-family: 'Outfit', sans-serif;">{{ item.full_name }}</h4>
+                        <div class="d-flex align-items-center gap-2 mt-1">
+                            <span class="role-pill role-secretary">{{ item.member_number }}</span>
+                            <span class="text-secondary small">&bull; {{ item.member.get_role_display }} &bull; Aliunga: {{ item.member.date_joined }}</span>
+                        </div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body py-3">
+                <!-- 4 Quick Mini Cards -->
+                <div class="row g-3 mb-4">
+                    <!-- 1. Shares -->
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 rounded-4" style="background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2);">
+                            <div class="text-secondary small fw-bold">MTANJI WA HISA</div>
+                            <div class="h5 fw-bold text-white mt-1 mb-0">TZS {{ item.total_shares_value|floatformat:0 }}</div>
+                            <div class="text-info small">{{ item.total_shares }} Hisa</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Savings -->
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 rounded-4" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2);">
+                            <div class="text-secondary small fw-bold">AKIBA ZILIZOPO</div>
+                            <div class="h5 fw-bold text-success mt-1 mb-0">TZS {{ item.total_savings|floatformat:0 }}</div>
+                            <div class="text-secondary small">Akiba binafsi</div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Active Debt -->
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 rounded-4" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2);">
+                            <div class="text-secondary small fw-bold">DENI LILILOPO</div>
+                            <div class="h5 fw-bold {% if item.total_outstanding_debt > 0 %}text-danger{% else %}text-success{% endif %} mt-1 mb-0">
+                                {% if item.total_outstanding_debt > 0 %}
+                                    TZS {{ item.total_outstanding_debt|floatformat:0 }}
+                                {% else %}
+                                    Hakuna Deni
+                                {% endif %}
+                            </div>
+                            <div class="text-secondary small">Mkopo Amilifu</div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Credit Score -->
+                    <div class="col-md-3 col-6">
+                        <div class="p-3 rounded-4" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2);">
+                            <div class="text-secondary small fw-bold">CREDIT SCORE</div>
+                            <div class="h5 fw-bold text-warning mt-1 mb-0">{{ item.credit_score }} / 100</div>
+                            <div class="text-secondary small">{{ item.rating|truncatewords:2 }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KYC & History Details -->
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4" style="background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255, 255, 255, 0.06);">
+                            <h6 class="text-secondary small fw-bold text-uppercase mb-2"><i class="fa-solid fa-address-card text-info me-1"></i> Taarifa za Mawasiliano & NIDA</h6>
+                            <div class="d-flex justify-content-between py-1 border-bottom border-dark small">
+                                <span class="text-secondary">Namba ya Simu:</span>
+                                <span class="fw-bold text-white"><code>{{ item.member.phone_number }}</code></span>
+                            </div>
+                            <div class="d-flex justify-content-between py-1 border-bottom border-dark small">
+                                <span class="text-secondary">Namba ya NIDA:</span>
+                                <span class="text-white">{{ item.member.national_id_nida|default:"Haijawekwa" }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-1 small">
+                                <span class="text-secondary">Hali ya Uanachama:</span>
+                                <span class="badge bg-success-subtle text-success">{{ item.member.get_status_display }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 rounded-4" style="background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255, 255, 255, 0.06);">
+                            <h6 class="text-secondary small fw-bold text-uppercase mb-2"><i class="fa-solid fa-chart-line text-success me-1"></i> Historia ya Mikopo (Track Record)</h6>
+                            <div class="d-flex justify-content-between py-1 border-bottom border-dark small">
+                                <span class="text-secondary">Mikopo Iliyokamilika Kulipwa:</span>
+                                <span class="fw-bold text-success">{{ item.completed_loans }} Mikopo</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-1 border-bottom border-dark small">
+                                <span class="text-secondary">Mikopo Iliyoshindikana (Defaults):</span>
+                                <span class="fw-bold {% if item.defaulted_loans > 0 %}text-danger{% else %}text-muted{% endif %}">{{ item.defaulted_loans }} Mikopo</span>
+                            </div>
+                            <div class="d-flex justify-content-between py-1 small">
+                                <span class="text-secondary">Kiwango cha Kukopa (Hadi 3x):</span>
+                                <span class="fw-bold text-info">TZS {{ item.total_shares_value|floatformat:0 }} x 3</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer border-0 pt-0">
+                <a href="{% url 'loans:secretary_portal' %}" class="btn-glass text-warning small py-2 px-3">
+                    <i class="fa-solid fa-scale-balanced me-1"></i> Dawati la Idhini ya Mikopo
+                </a>
+                <button type="button" class="btn-glass" data-bs-dismiss="modal">Funga</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL 3: EDIT MEMBER MODAL (CRUD - UPDATE) ==================== -->
+<div class="modal fade" id="editMemberModal{{ item.member_id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-3 text-white border-secondary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">
+                    <i class="fa-solid fa-pen-to-square text-warning me-2"></i>Hariri Taarifa za Mwanachama
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'analytics:dashboard' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_member">
+                <input type="hidden" name="member_id" value="{{ item.member_id }}">
+                <div class="modal-body">
+                    <div class="text-secondary small mb-3">
+                        Unabadilisha taarifa za: <strong class="text-white">{{ item.full_name }}</strong> ({{ item.member_number }})
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Jina la Kwanza *</label>
+                            <input type="text" name="first_name" class="glass-input" value="{{ item.member.first_name }}" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Jina la Ukoo *</label>
+                            <input type="text" name="last_name" class="glass-input" value="{{ item.member.last_name }}" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Namba ya Simu (+255) *</label>
+                        <input type="text" name="phone_number" class="glass-input" value="{{ item.member.phone_number }}" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Namba ya NIDA</label>
+                        <input type="text" name="national_id" class="glass-input" value="{{ item.member.national_id_nida|default:'' }}">
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Jukumu (Role)</label>
+                            <select name="role" class="glass-input">
+                                <option value="MEMBER" {% if item.member.role == 'MEMBER' %}selected{% endif %}>👤 Mwanachama</option>
+                                <option value="TREASURER" {% if item.member.role == 'TREASURER' %}selected{% endif %}>💼 Mweka Hazina</option>
+                                <option value="SECRETARY" {% if item.member.role == 'SECRETARY' %}selected{% endif %}>📋 Katibu</option>
+                                <option value="CHAIRPERSON" {% if item.member.role == 'CHAIRPERSON' %}selected{% endif %}>👑 Mwenyekiti</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Hali (Status)</label>
+                            <select name="status" class="glass-input">
+                                <option value="ACTIVE" {% if item.member.status == 'ACTIVE' %}selected{% endif %}>Hai (Active)</option>
+                                <option value="INACTIVE" {% if item.member.status == 'INACTIVE' %}selected{% endif %}>Hajishughulishi</option>
+                                <option value="SUSPENDED" {% if item.member.status == 'SUSPENDED' %}selected{% endif %}>Amesimamishwa</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn-glow-cyan">
+                        <i class="fa-solid fa-floppy-disk me-1"></i> Hifadhi Mabadiliko
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODAL: CHANGE ROLE / TEUA WADHIFA ==================== -->
+{% if is_chairperson_or_admin %}
+<div class="modal fade" id="changeRoleModalDash{{ item.member_id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-3 text-white border-primary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-info"><i class="fa-solid fa-user-shield me-2"></i>Teua / Badili Wadhifa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'analytics:dashboard' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="change_role">
+                <input type="hidden" name="member_id" value="{{ item.member_id }}">
+                <div class="modal-body">
+                    <div class="p-3 rounded-4 mb-3" style="background: rgba(56, 189, 248, 0.08); border: 1px solid rgba(56, 189, 248, 0.25);">
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <strong class="text-white fs-6">{{ item.full_name }}</strong>
+                            <code class="text-info">{{ item.member_number }}</code>
+                        </div>
+                        <div class="text-secondary small">
+                            Wadhifa wa sasa: <span class="badge bg-secondary text-white">{{ item.member.get_role_display }}</span>
+                        </div>
+                    </div>
+
+                    <label class="form-label text-secondary small fw-bold mb-2">Chagua Wadhifa Mpya kwa Mwanachama Huyu:</label>
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <label class="p-2.5 rounded-3 border d-flex align-items-center gap-3 cursor-pointer" style="background: rgba(30, 41, 59, 0.5); border-color: rgba(255,255,255,0.1) !important; cursor: pointer;">
+                            <input type="radio" name="role" value="MEMBER" {% if item.member.role == 'MEMBER' %}checked{% endif %} class="form-check-input mt-0">
+                            <div>
+                                <div class="text-white fw-semibold small"><i class="fa-solid fa-user text-primary me-1"></i> Mwanachama wa Kawaida</div>
+                                <div class="text-secondary small" style="font-size: 11px;">Anaona Akaunti yake Binafsi tu (Akiba, Mikopo na Hisa).</div>
+                            </div>
+                        </label>
+
+                        <label class="p-2.5 rounded-3 border d-flex align-items-center gap-3 cursor-pointer" style="background: rgba(30, 41, 59, 0.5); border-color: rgba(255,255,255,0.1) !important; cursor: pointer;">
+                            <input type="radio" name="role" value="SECRETARY" {% if item.member.role == 'SECRETARY' %}checked{% endif %} class="form-check-input mt-0">
+                            <div>
+                                <div class="text-white fw-semibold small"><i class="fa-solid fa-pen-nib text-info me-1"></i> Katibu (Secretary)</div>
+                                <div class="text-secondary small" style="font-size: 11px;">Mamlaka ya Lango la Katibu: Maombi ya mikopo na daftari la wanachama.</div>
+                            </div>
+                        </label>
+
+                        <label class="p-2.5 rounded-3 border d-flex align-items-center gap-3 cursor-pointer" style="background: rgba(30, 41, 59, 0.5); border-color: rgba(255,255,255,0.1) !important; cursor: pointer;">
+                            <input type="radio" name="role" value="TREASURER" {% if item.member.role == 'TREASURER' %}checked{% endif %} class="form-check-input mt-0">
+                            <div>
+                                <div class="text-white fw-semibold small"><i class="fa-solid fa-vault text-success me-1"></i> Mweka Hazina (Treasurer)</div>
+                                <div class="text-secondary small" style="font-size: 11px;">Mamlaka ya Lango la Fedha: Akiba, michango, na kuidhinisha marejesho ya hazina.</div>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div class="small text-secondary" style="font-size: 11.5px;">
+                        <i class="fa-solid fa-circle-info text-info me-1"></i> Baada ya kuteuliwa, mwanachama akilogin ataelekezwa kiotomatiki kwenye lango lake la uongozi.
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn-glow-cyan">
+                        <i class="fa-solid fa-check me-1"></i> Thibitisha Uteuzi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- ==================== MODAL 4: DELETE MEMBER MODAL (CRUD - DELETE) ==================== -->
+<div class="modal fade" id="deleteMemberModal{{ item.member_id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-3 text-white border-danger">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold text-danger">
+                    <i class="fa-solid fa-triangle-exclamation me-2"></i>Thibitisha Kufuta Mwanachama
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'analytics:dashboard' %}" 
+                  data-confirm 
+                  data-confirm-title="Thibitisha Kufuta Mwanachama" 
+                  data-confirm-text="Je, una uhakika unataka kumfuta kabisa mwanachama {{ item.full_name }} ({{ item.member_number }})?" 
+                  data-confirm-icon="warning" 
+                  data-confirm-btn="<i class='fa-solid fa-trash-can me-1'></i> Ndio, Futa Kabisa" 
+                  data-confirm-color="#ef4444">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_member">
+                <input type="hidden" name="member_id" value="{{ item.member_id }}">
+                <div class="modal-body">
+                    <div class="p-3 rounded-4 mb-3" style="background: rgba(239, 68, 68, 0.12); border: 1px dashed rgba(239, 68, 68, 0.4);">
+                        <p class="mb-2">
+                            Je, una uhakika unataka kumfuta kabisa mwanachama huyu kwenye mfumo?
+                        </p>
+                        <div class="fw-bold fs-5 text-white">{{ item.full_name }}</div>
+                        <div class="text-secondary small">Namba ya Uanachama: <code>{{ item.member_number }}</code> &bull; Jukumu: {{ item.member.get_role_display }}</div>
+                    </div>
+                    {% if item.member.role == 'CHAIRPERSON' %}
+                    <div class="mb-3 text-start">
+                        <label class="form-label text-warning small fw-bold d-flex align-items-center gap-1.5 mb-1">
+                            <i class="fa-solid fa-shield-halved"></i> Uthibitisho wa Admin Master Key:
+                        </label>
+                        <input type="password" name="admin_key" class="glass-input" placeholder="Ingiza KOBAFLOW-ADMIN-2026..." required>
+                    </div>
+                    {% endif %}
+                    <div class="text-secondary small">
+                        <i class="fa-solid fa-circle-info text-warning me-1"></i> Kumbuka: Kitendo hiki kitamfutia mwanachama uwezo wote wa kuingia na kufuta wasifu wake.
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Ghairi</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">
+                        <i class="fa-solid fa-trash-can me-1"></i> Ndio, Futa Mwanachama
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

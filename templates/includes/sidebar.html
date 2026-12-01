@@ -1,0 +1,317 @@
+<!-- ==================== UNIVERSAL KOBAFLOW SIDEBAR ==================== -->
+<aside class="sidebar" id="appSidebar">
+    <!-- Mobile Close 'X' Button -->
+    <button type="button" class="btn btn-sm btn-glass d-lg-none position-absolute top-0 end-0 m-3 text-secondary" onclick="toggleSidebar()" title="Funga Menyu" style="z-index: 1050; padding: 4px 10px; border-radius: 12px;">
+        <i class="fa-solid fa-xmark fs-6"></i>
+    </button>
+    <div>
+        <!-- Brand Logo & System Title -->
+        <a href="{% url 'analytics:dashboard' %}" class="sidebar-brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <div>
+                <div class="brand-text">KobaFlow</div>
+                <div style="font-size: 10px; color: var(--glow-cyan); letter-spacing: 0.5px; font-weight: 700;">VICOBA & SACCOS 2.0</div>
+            </div>
+        </a>
+
+        <!-- User Info Card with Profile Picture -->
+        <div class="sidebar-user-card">
+            <div class="user-avatar-circle" style="overflow: hidden; padding: 0;">
+                {% if user.is_authenticated and user.vicoba_profile and user.vicoba_profile.profile_picture %}
+                    <img src="{{ user.vicoba_profile.profile_picture.url }}" alt="{{ user.first_name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                {% elif user.is_authenticated %}
+                    {{ user.first_name|default:user.username|slice:":1"|upper }}
+                {% else %}
+                    G
+                {% endif %}
+            </div>
+            <div class="user-info">
+                <div class="user-name">
+                    {% if user.is_authenticated %}
+                        {{ user.first_name|default:user.username }} {{ user.last_name|default:'' }}
+                    {% else %}
+                        Mgeni (Guest)
+                    {% endif %}
+                </div>
+                {% if user.is_authenticated and user.vicoba_profile %}
+                    {% if user.vicoba_profile.role == 'CHAIRPERSON' or user.is_superuser %}
+                        <span class="role-pill role-chairperson"><i class="fa-solid fa-crown"></i> Mwenyekiti</span>
+                    {% elif user.vicoba_profile.role == 'TREASURER' %}
+                        <span class="role-pill role-treasurer"><i class="fa-solid fa-vault"></i> Mweka Hazina</span>
+                    {% elif user.vicoba_profile.role == 'SECRETARY' %}
+                        <span class="role-pill role-secretary"><i class="fa-solid fa-pen-nib"></i> Katibu</span>
+                    {% else %}
+                        <span class="role-pill role-member"><i class="fa-solid fa-user"></i> Mwanachama</span>
+                    {% endif %}
+                    <div style="font-size: 10px; color: #94a3b8; margin-top: 2px;">{{ user.vicoba_profile.member_number }}</div>
+                {% else %}
+                    <span class="role-pill role-chairperson"><i class="fa-solid fa-user-shield"></i> System Admin</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- ==================== ROLE-BASED DYNAMIC SIDEBAR MENU ==================== -->
+        <ul class="sidebar-menu">
+            {% if user.is_authenticated and user.vicoba_profile %}
+                {% if user.vicoba_profile.role == 'CHAIRPERSON' or user.is_superuser %}
+                    <!-- 👑 MWENYEKITI / ADMIN SIDEBAR -->
+                    <div class="menu-category-label">Dawati la Mwenyekiti</div>
+                    <li>
+                        <a href="{% url 'analytics:dashboard' %}" class="nav-item-link {% if active_tab == 'dashboard' %}active{% endif %}">
+                            <i class="fa-solid fa-chart-pie text-info"></i>
+                            <span>Muhtasari Mkuu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'loans:applications' %}" class="nav-item-link {% if active_tab == 'loan_applications' %}active{% endif %}">
+                            <i class="fa-solid fa-scale-balanced text-warning"></i>
+                            <span>Idhini ya Mikopo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'savings:treasury_portal' %}" class="nav-item-link {% if active_tab == 'treasury' %}active{% endif %}">
+                            <i class="fa-solid fa-coins text-success"></i>
+                            <span>Usimamizi wa Fedha</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'loans:members_directory' %}" class="nav-item-link {% if active_tab == 'members_directory' %}active{% endif %}">
+                            <i class="fa-solid fa-users text-primary"></i>
+                            <span>Daftari la Wanachama</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'analytics:risk_assessment' %}" class="nav-item-link {% if active_tab == 'risk_assessment' %}active{% endif %}">
+                            <i class="fa-solid fa-brain text-info"></i>
+                            <span>Data Science Risk</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'analytics:reports' %}" class="nav-item-link {% if active_tab == 'reports' %}active{% endif %}">
+                            <i class="fa-solid fa-file-invoice text-success"></i>
+                            <span>Ripoti Kuu ya Mfumo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'analytics:system_admin' %}" class="nav-item-link {% if active_tab == 'system_admin' %}active{% endif %}">
+                            <i class="fa-solid fa-users-gear text-info"></i>
+                            <span>Utawala wa Mfumo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="/admin/" class="nav-item-link {% if active_tab == 'django_admin' %}active{% endif %}">
+                            <i class="fa-solid fa-database text-warning"></i>
+                            <span>Hifadhidata (Django Console)</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:settings' %}" class="nav-item-link {% if active_tab == 'settings' %}active{% endif %}">
+                            <i class="fa-solid fa-gear text-info"></i>
+                            <span>Mipangilio ya Wasifu</span>
+                        </a>
+                    </li>
+
+                {% elif user.vicoba_profile.role == 'TREASURER' %}
+                    <!-- 💼 MWEKA HAZINA SIDEBAR -->
+                    <div class="menu-category-label">Dawati la Mweka Hazina</div>
+                    <li>
+                        <a href="{% url 'savings:treasury_portal' %}" class="nav-item-link {% if active_tab == 'treasury' %}active{% endif %}">
+                            <i class="fa-solid fa-vault text-success"></i>
+                            <span>Dawati la Hazina</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'savings:shares_ledger' %}" class="nav-item-link {% if active_tab == 'shares_ledger' %}active{% endif %}">
+                            <i class="fa-solid fa-coins text-info"></i>
+                            <span>Daftari la Hisa</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'savings:savings_ledger' %}" class="nav-item-link {% if active_tab == 'savings_ledger' %}active{% endif %}">
+                            <i class="fa-solid fa-piggy-bank text-warning"></i>
+                            <span>Akiba za Wanachama</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'savings:repayments_ledger' %}" class="nav-item-link {% if active_tab == 'repayments_ledger' %}active{% endif %}">
+                            <i class="fa-solid fa-money-bill-transfer text-primary"></i>
+                            <span>Marejesho ya Mikopo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'analytics:reports' %}" class="nav-item-link {% if active_tab == 'reports' %}active{% endif %}">
+                            <i class="fa-solid fa-file-invoice text-success"></i>
+                            <span>Ripoti ya Fedha</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:my_account' %}" class="nav-item-link {% if active_tab == 'my_account' %}active{% endif %}">
+                            <i class="fa-solid fa-user-circle text-info"></i>
+                            <span>Akaunti Yangu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:settings' %}" class="nav-item-link {% if active_tab == 'settings' %}active{% endif %}">
+                            <i class="fa-solid fa-gear text-warning"></i>
+                            <span>Mipangilio ya Wasifu</span>
+                        </a>
+                    </li>
+
+                {% elif user.vicoba_profile.role == 'SECRETARY' %}
+                    <!-- 📋 KATIBU SIDEBAR -->
+                    <div class="menu-category-label">Dawati la Katibu</div>
+                    <li>
+                        <a href="{% url 'loans:secretary_portal' %}" class="nav-item-link {% if active_tab == 'secretary' %}active{% endif %}">
+                            <i class="fa-solid fa-clipboard-check text-info"></i>
+                            <span>Dawati la Katibu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'loans:applications' %}" class="nav-item-link {% if active_tab == 'loan_applications' %}active{% endif %}">
+                            <i class="fa-solid fa-file-invoice text-warning"></i>
+                            <span>Maombi ya Mikopo</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'loans:members_directory' %}" class="nav-item-link {% if active_tab == 'members_directory' %}active{% endif %}">
+                            <i class="fa-solid fa-address-book text-success"></i>
+                            <span>Daftari la Wanachama</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'analytics:reports' %}" class="nav-item-link {% if active_tab == 'reports' %}active{% endif %}">
+                            <i class="fa-solid fa-file-invoice text-success"></i>
+                            <span>Ripoti ya Wanachama</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:my_account' %}" class="nav-item-link {% if active_tab == 'my_account' %}active{% endif %}">
+                            <i class="fa-solid fa-user-circle text-info"></i>
+                            <span>Akaunti Yangu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:settings' %}" class="nav-item-link {% if active_tab == 'settings' %}active{% endif %}">
+                            <i class="fa-solid fa-gear text-warning"></i>
+                            <span>Mipangilio ya Wasifu</span>
+                        </a>
+                    </li>
+
+                {% else %}
+                    <!-- 👤 MWANACHAMA WA KAWAIDA SIDEBAR -->
+                    <div class="menu-category-label">Akaunti Yangu Binafsi</div>
+                    <li>
+                        <a href="{% url 'members:my_account' %}" class="nav-item-link {% if active_tab == 'my_account' %}active{% endif %}">
+                            <i class="fa-solid fa-user-gear text-info"></i>
+                            <span>Akaunti Yangu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:my_shares' %}" class="nav-item-link {% if active_tab == 'my_shares' %}active{% endif %}">
+                            <i class="fa-solid fa-coins text-warning"></i>
+                            <span>Hisa Zangu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:my_savings' %}" class="nav-item-link {% if active_tab == 'my_savings' %}active{% endif %}">
+                            <i class="fa-solid fa-piggy-bank text-success"></i>
+                            <span>Akiba Zangu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:my_loans' %}" class="nav-item-link {% if active_tab == 'my_loans' %}active{% endif %}">
+                            <i class="fa-solid fa-receipt text-danger"></i>
+                            <span>Mikopo Yangu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:my_guarantees' %}" class="nav-item-link {% if active_tab == 'my_guarantees' %}active{% endif %}">
+                            <i class="fa-solid fa-handshake text-primary"></i>
+                            <span>Udhamini Wangu</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:my_fines' %}" class="nav-item-link {% if active_tab == 'my_fines' %}active{% endif %}">
+                            <i class="fa-solid fa-gavel text-danger"></i>
+                            <span>Faini na Adhabu</span>
+                            {% if my_unpaid_fines_count > 0 %}
+                                <span class="badge bg-danger rounded-pill ms-auto" style="font-size: 10px; padding: 2px 7px;">{{ my_unpaid_fines_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'members:settings' %}" class="nav-item-link {% if active_tab == 'settings' %}active{% endif %}">
+                            <i class="fa-solid fa-gear text-info"></i>
+                            <span>Mipangilio ya Wasifu</span>
+                        </a>
+                    </li>
+                {% endif %}
+            {% else %}
+                <!-- GUEST / GENERAL NAVIGATION -->
+                <div class="menu-category-label">Urambazaji Mkuu</div>
+                <li>
+                    <a href="{% url 'analytics:dashboard' %}" class="nav-item-link {% if active_tab == 'dashboard' %}active{% endif %}">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Muhtasari Mkuu</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'members:my_account' %}" class="nav-item-link">
+                        <i class="fa-solid fa-user-gear"></i>
+                        <span>Akaunti ya Mwanachama</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'savings:treasury_portal' %}" class="nav-item-link">
+                        <i class="fa-solid fa-vault"></i>
+                        <span>Dawati la Hazina</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="{% url 'loans:secretary_portal' %}" class="nav-item-link">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                        <span>Dawati la Katibu</span>
+                    </a>
+                </li>
+            {% endif %}
+
+            <!-- ==================== TAARIFA, KANUNI NA MSAADA (UNIVERSAL TO ALL ACTORS) ==================== -->
+            <div class="menu-category-label">Taarifa & Msaada</div>
+            <li>
+                <a href="{% url 'analytics:about' %}" class="nav-item-link {% if active_tab == 'about' %}active{% endif %}">
+                    <i class="fa-solid fa-circle-info text-info"></i>
+                    <span>Kuhusu Sisi (About)</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'analytics:rules' %}" class="nav-item-link {% if active_tab == 'rules' %}active{% endif %}">
+                    <i class="fa-solid fa-scale-balanced text-warning"></i>
+                    <span>Kanuni za VICOBA</span>
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'analytics:support' %}" class="nav-item-link {% if active_tab == 'support' %}active{% endif %}">
+                    <i class="fa-solid fa-headset text-success"></i>
+                    <span>Msaada & Mawasiliano</span>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+        {% if user.is_authenticated %}
+            <a href="{% url 'members:logout' %}" class="btn-logout btn-logout-swal">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Toka Kwenye Akaunti
+            </a>
+        {% else %}
+            <a href="{% url 'members:login' %}" class="btn-glow-cyan justify-content-center py-2">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Ingia (Login)
+            </a>
+        {% endif %}
+    </div>
+</aside>

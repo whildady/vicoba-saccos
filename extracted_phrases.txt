@@ -1,0 +1,557 @@
+﻿-- Chagua Mwanachama --
+(TZS 10,000 kila hisa)
+@ TZS 10,000 kila hisa
+10% Flat Rate
+10.0% Flat Rate
+100%
+2FA Tayari
+5% kwa kila mwezi wa ziada
+ACTIVE
+Adhabu ya Kuchelewa:
+AI Credit Scoring kwa Kila Mwanachama
+Aina ya Akiba
+Aina ya Mchango
+Airtel Money
+Akaunti ya Mwanachama
+Akaunti Yangu
+Akaunti Yangu Binafsi
+Akaunti za kuingia (Logins)
+Akiba & Hisa
+Akiba binafsi
+Akiba ya Hiari
+Akiba ya Lazima
+Akiba ya Lazima (Kila Mwezi)
+Akiba ya Lazima na ya Hiari
+Akiba ya Lazima ya Kila Mwezi:
+Akiba Yangu (Savings)
+Akiba za lazima na hiari
+Akiba za lazima na za hiari
+Akiba za Wanachama
+Akiba Zangu
+Akiba Zilizopo
+AKIBA ZILIZOPO
+Alama (FontAwesome Icon)
+Alama 0–100 za Uaminifu
+Algoriti yetu ya Python inachanganua nidhamu ya ulipaji (Alama 0-100) kuzuia madeni sugu kabla hayajatokea.
+Amana za Akiba (Deposits)
+Amesimamishwa
+Anafaa Kukopeshwa
+Badili Hali
+Bado hujaweka amana yoyote ya akiba.
+Barua Pepe (Email)
+Bei ya Hisa Moja (Unit Price):
+Bei ya Kila Hisa
+Bei ya Kila Hisa (TZS)
+Bei ya Kila Hisa (TZS) *
+Benki (CRDB/NMB)
+Buluu & Indigo (Asili)
+cha KobaFlow. Tofauti na kurasa za kawaida zinazofuata michakato maalum ya kiutendaji (Business Workflows), console hii inampa
+Chagua Jukumu Lako (Actor / Role):
+Chagua mdhamini wa kwanza
+Chagua mdhamini wa pili
+Chagua Mkopo Unaorejeshwa
+Chagua Mkopo Wenye Deni *
+Chagua Wadhamini Wawili (Wadhamini wa Hisa):
+Chumba cha Mitambo ya Chini (System Engine Room)
+CONSOLE
+Core Equity
+Core Equity &bull; Msingi wa Gawio
+Core Equity &bull; Mtaji wako
+Create an Account
+Create an Account | KobaFlow - VICOBA & SACCOS System
+Credit Reliability Score
+CREDIT SCORE
+Credit Score
+Credit Score (0-100)
+Credit Score Yangu
+CSRF & Role RBAC Imara
+Ctrl K
+Cyber Cyan
+Daftari kamili la VICOBA
+Daftari Kamili la Wanachama
+Daftari la Hisa
+Daftari la Wanachama
+Daraja la Hatari
+Data Science Credit Score
+Data Science Engine
+Data Science Risk
+Database Engine
+Dawati la Hazina
+Dawati la Katibu
+Dawati la Mweka Hazina
+Dawati la Mwenyekiti
+DENI LILILOPO
+Deni Lililopo
+Deni Lililopo (TZS)
+Dhahabu ya SACCOS
+Dhamana hai kwa wanachama
+Dhamini na Udhaminiwe Kidijitali
+Dhibiti haki za kuingia, kubadilisha manenosiri, na kusitisha uwezo wa mtumiaji.
+Dhima Yetu (Mission)
+Dira Yetu (Vision)
+Django Admin
+Emerald Wealth
+Eneo la Ofisi / Mikutano
+English
+English (International)
+Enter
+ESC
+Excel Export Mara Moja
+Faini na Nidhamu
+Fanya miamala yote ya akiba na mikopo kwa usalama kupitia simu yako ya mkononi kutoka popote nchini Tanzania.
+Fedha zilizorudi kwenye mzunguko
+FinTech ya Simu
+Forgot Password?
+Funga
+Fungua
+Fungua Hapa
+Futa
+Gawanya faida na riba ya mwaka kwa uadilifu kamili. Pakua taarifa kamili ya Excel kwa ajili ya Mkutano Mkuu wa Mwaka kwa sekunde.
+Gawio la Faida
+Gawio la Haki
+Gawio la Mwaka kwa Mbofyo Mmoja
+Ghairi
+Golden Luxury
+Hadi Mara 3 ya Hisa
+Hai
+Hai (Active)
+Hai (Inalipwa)
+Hajishughulishi
+Hakiki maelezo ya mwombaji na wadhamini kabla ya kutoa au kukataa mkopo.
+Hakiki wadhamini wawili kisha idhinisha au kataa ombi
+Hakiki ya Papo Hapo (Live Preview):
+Hakuna akiba zilizorekodiwa bado.
+Hakuna Deni
+Hakuna hisa zilizorekodiwa bado.
+Hakuna Kanuni Zilizopatikana
+Hakuna Karatasi
+Hakuna kumbukumbu za hisa bado.
+Hakuna Kupotea Madaftari
+Hakuna Majedwali Yaliyopatikana
+Hakuna majedwali yaliyopatikana.
+Hakuna maombi ya mikopo yanayosubiri idhini kwa sasa.
+Hakuna marejesho bado.
+Hakuna maswali ya mara kwa mara yaliyowekwa bado.
+Hakuna Matokeo Yaliyopatikana
+Hakuna michango ya mfuko wa jamii bado.
+Hakuna mikopo hai kwa sasa.
+Hakuna mwanachama aliyepatikana.
+Hakuna rekodi zilizopatikana.
+Hakuna wadhamini
+Hakuna wanachama waliosajiliwa bado.
+Hali
+Hali (Status)
+Hali ya Akaunti:
+Hali ya Mkopo
+Hali ya Uanachama:
+Hali ya Ulinzi (Security)
+Hana Deni
+Hapa unaweza kuona hisa zako, akiba, alama za uaminifu, na kuomba mkopo mpya.
+Hatari Kubwa (Zuia)
+Hesabu Bila Makosa
+Hesabu Sahihi ya Gawio
+Hi There!
+Hi There! | KobaFlow - VICOBA & SACCOS System
+Hifadhi Akiba
+Hifadhi Hisa
+Hifadhi Mabadiliko
+Hifadhi Rejesho
+Hifadhidata (Django Console)
+Hisa (Shares)
+Hisa 1 (TZS 10,000)
+Hisa na Akiba kwa Uwazi wa 100%
+Hisa za Mwanzo (Idadi)
+Hisa Zangu
+Hisa Zangu (Shares)
+Hisa Zote
+Historia Fupi ya Kikundi
+Historia ya Mikopo (Track Record)
+Historia ya Ununuzi wa Hisa
+Hujamdhamini mwanachama yeyote kwa sasa.
+Huna idhini ya kutazama majedwali ya hifadhidata kwa akaunti hii.
+Idadi ya Hisa
+Idadi ya Hisa *
+Idadi ya Hisa Zote
+Idadi ya Mikopo Uliyoidhamini
+Idadi ya Wadhamini Wanaohitajika:
+Idhini ya Mikopo
+Imekataliwa
+Imemalizika
+IMESOMWA
+Imezimwa
+Inaendelea kurejeshwa
+Inafungua dashibodi yako...
+Inahitaji Wadhamini 2
+Inakokotoa uwezo wa kulipa kwa kutumia takwimu za akiba, hisa, na historia ya marejesho kwa Python/Pandas algorithm.
+Inarejeshwa
+Inasubiri Idhini
+Inatafuta kwenye mfumo mzima...
+Inatambua jukumu na mamlaka...
+Inathibitisha usalama wa akaunti...
+Inayohitaji ufuatiliaji wa rejesho
+Injini:
+Jaribu kuandika jina tofauti, namba ya simu, au namba ya NIDA/mkopo.
+Je, una uhakika unataka kumfuta mwanachama huyu?
+Jenga Alama Yako ya Credit Score
+Jibu la haraka
+Jibu Rasmi (Answer)
+Jina Kamili la Mwanachama
+Jina la Kwanza
+Jina la Kwanza *
+Jina la Mtumiaji (Username) *
+Jina la Ukoo
+Jina la Ukoo *
+Jina Lako Kamili
+Jina Rasmi la Kikundi
+Jiunge na mtandao wa kisasa wa kuweka akiba na kukopa. Pata Namba yako ya Uanachama ya kudumu kwa sekunde chache.
+Join our digital VICOBA network and start growing your wealth
+Jukumu (Role)
+Jukumu (Role) *
+Jumla (TZS)
+Jumla Uliyolipa (TZS)
+Jumla ya Akiba za Wanachama
+Jumla ya Akiba Zangu
+Jumla ya Marejesho
+Jumla ya Marejesho Yaliyokusanywa
+Jumla ya Mtaji wa Hisa
+Jumla ya Thamani Iliyodhaminiwa
+Jumla ya wanachama waliosajiliwa kwenye VICOBA:
+Kagua maombi ya mikopo, thibitisha wadhamini wa hisa, na dhibiti kumbukumbu za wanachama.
+Kamilisha Usajili
+Kanuni ya VICOBA: Chagua Wadhamini Wawili (Wadhamini wa Hisa):
+Kanuni za VICOBA
+Karibu Kwenye VICOBA ya Kidijitali
+Katibu
+Kiasi (TZS)
+Kiasi cha Akiba (TZS)
+Kiasi cha Akiba (TZS) *
+Kiasi cha Awali
+Kiasi cha Mkopo
+Kiasi Kilicholipwa
+Kiasi Kilicholipwa (TZS)
+Kiasi Kilichoombwa
+Kiasi Kilichowekwa (TZS)
+Kiasi Kinacholipwa (TZS) *
+Kiasi Kinachoombwa
+Kiasi Kinachorejeshwa (TZS)
+Kiasi Ulichodhamini (TZS)
+Kiasi Unachoomba (TZS)
+Kiasi Unachoomba (TZS) *
+Kichwa cha Kanuni
+Kichwa cha Ujumbe
+Kijani cha Hazina
+Kikomo cha Juu cha Mkopo:
+KIKOMO CHAKO CHA KUKOPA (MAX CAPACITY)
+Kila hisa inarekodiwa papo hapo pamoja na namba ya muamala ya simu. Kila mwanachama anajua thamani ya mtaji wake kila sekunde.
+Kila Mwisho wa Mwaka (Desemba)
+Kinga ya Madeni Sugu
+Kiswahili
+Kiswahili (Chaguo-msingi)
+Kitendo
+Kitengo (Category)
+Kiwango cha Chini cha Hisa Wakati wa Usajili:
+Kiwango cha Hatari
+Kiwango cha Kukopa (Hadi 3x):
+Kiwango cha Riba (Interest Rate):
+KobaFlow
+KobaFlow Intelligence
+KobaFlow Nyumbani
+KobaFlow Smart OS
+KOBAFLOW-ADMIN-2026
+Kodi ya Muamala
+Kodi ya Muamala (Reference)
+Kuhusu Sisi (About)
+Kuingia Mwisho
+Kumbukumbu zote za malipo ya madeni
+Kuunganisha wanachama katika mfumo mmoja salama wa kurekodi akiba, hisa, na maendeleo bila madaftari ya karatasi.
+Kuza Mtaji wa Kikundi Kidijitali
+Leja kamili ya mtaji wa hisa
+Leja ya Amana na Akiba
+Leja ya Marejesho ya Mikopo
+Lengo la Mkopo (Purpose) *
+Lipa Namba & M-Pesa
+Lipa Namba & QR
+Log In
+Machweo & Chungwa
+Madeni Yaliyopo
+Maelezo Kamili ya Kanuni
+Makadirio ya Gawio (10%)
+Malipo ya Simu
+Mamlaka (Permissions)
+Maombi ya Mikopo
+Maombi ya mikopo yanayohitaji idhini
+Maombi ya Mikopo Yanayosubiri Idhini
+Maombi ya Mikopo Yanayosubiri Uamuzi
+Maombi ya Mkopo Mpya
+Maombi Yanayosubiri
+Maombi, idhini na mikopo inayodaiwa
+Mara 3 ya Thamani ya Hisa (3x Shares)
+Mara 3 ya thamani ya hisa zako
+Marejesho (Repayments)
+Marejesho ya Mikopo
+Marejesho ya mikopo yote
+Marejesho Yaliyopokelewa
+Masaa ya kazi 2:00 Asb - 11:00 Jioni
+Mawasiliano
+Mawasiliano & NIDA
+Mchango wa dharura & jamii
+Mchango wa Mfuko wa Jamii (Welfare):
+Mdhamini wa Kwanza
+Mdhamini wa Kwanza *
+Mdhamini wa Pili
+Mdhamini wa Pili *
+Mdhmini 1 *
+Mdhmini 2 *
+Meza za Hifadhidata (Data Tables & Model Health)
+Mfuko wa dharura za wanachama
+Mfuko wa Jamii
+Mfuko wa Jamii (Welfare)
+Mfuko wa Jamii unakulinda wewe na familia yako dhidi ya matatizo ya kiafya, misiba, au dharura za ghafla.
+Mfumo wa Data Science unaunda rekodi yako ya kifedha (Alama 0-100) inayokupa hadhi ya kukopa kiasi kikubwa zaidi kwa urahisi.
+Mfumo:
+Miamala Iliyorekodiwa
+Miamala na rekodi zote
+Miamala ya akiba za kila mwezi za wanachama wote.
+Miamala ya amana iliyopo kwenye leja
+Miamala ya Ununuzi wa Hisa
+Miamala yote ya marejesho ya mikopo kutoka kwa wanachama.
+Michango ya dharura na misaada
+Miezi 2 (Riba 10%)
+Miezi 3 (Riba 10%)
+Miezi 6
+Miezi 6 (Riba 10%)
+Mikopo & Wadhamini
+Mikopo (Loans)
+Mikopo hai iliyotolewa
+Mikopo Iliyokamilika Kulipwa:
+Mikopo Iliyoshindikana (Defaults):
+Mikopo Iliyotolewa (Hai)
+Mikopo Inayoendelea Kudaiwa
+Mikopo Inayolipwa
+Mikopo inayorejeshwa
+Mikopo na Riba
+Mikopo Niliyoidhamini (Wadhamini)
+Mikopo ya wanachama wenzako
+Mikopo Yangu
+Mikutano & Utawala
+Mipangilio ya Wasifu
+Mkopaji
+Mkopo / Mwanachama
+Mkopo Amilifu
+Mkopo Wangu Amilifu
+Mkutano Mkuu
+Moduli za Mfumo
+M-Pesa
+MPYA
+Msaada & Mawasiliano
+Msaada wa Dharura Wakati wa Shida
+Msaada wa Haraka
+Mshikamano wa Kweli
+Msimamizi Mkuu
+Msimamizi Mkuu (Superuser)
+Mtaji mkuu wa wanachama
+Mtaji wa Hisa
+MTANJI WA HISA
+Mtumiaji & Jina
+Mtumiaji wa Kawaida
+Muda & Riba
+Muda & Sababu
+Muda wa Kugawa Faida (Gawio):
+Muda wa Marejesho (Maksimumu):
+Muda wa Mkopo (Miezi)
+Muda wa Mkopo (Miezi) *
+Muhtasari Kamili wa Wanachama, Hisa na Madeni
+Muhtasari Mkuu
+Mwaka wa Kuanzishwa
+Mwanachama
+Mwanachama & Mkopo
+Mwanachama *
+Mwanachama Mkopaji
+Mwanachama wa Kawaida
+Mweka Hazina
+Mwenyekiti
+Mwenyekiti, Hazina, Katibu
+Mwezi 1 (Riba 10%)
+Mwisho wa mwaka wa fedha
+Namba
+Namba & Jina
+Namba & Mwombaji
+Namba ya Mkopo
+Namba ya Mkopo / Mwombaji
+Namba ya Muamala / Reference
+Namba ya NIDA
+Namba ya NIDA (Hiari)
+Namba ya NIDA:
+Namba ya Simu
+Namba ya Simu (+255)
+Namba ya Simu (+255) *
+Namba ya Simu:
+Namba ya Uanachama
+Namba ya Uanachama:
+Namba ya Usajili
+Namba:
+Nenosiri Jipya
+Nenosiri Jipya *
+Nenosiri la Awali
+Nenosiri la Awali *
+Nenosiri la Sasa
+Ngazi ya Ulinzi
+NIDA
+Njia & Kumbukumbu
+Njia & Reference
+Njia ya Malipo
+Njia ya Malipo & Kumbukumbu
+Nunua hisa na weka akiba kila kikao. Kila hisa unayonunua inaongeza nguvu yako ya kukopa na kupokea gawio kubwa mwisho wa mwaka.
+Ocean Teal
+Ofisi & Mikutano
+Ongeza
+Or
+Orodha kamili ya hisa zote zilizonunuliwa na wanachama.
+Orodha ya Mikopo Uliyoidhamini
+Piga Simu Moja kwa Moja
+Please enter your required details
+Powered by Pandas creditworthiness algorithm & historical repayment metrics
+Privacy Policy
+Rangi Kuu (Primary)
+Rangi ya Pili (Secondary)
+Rangi Zako Binafsi (Custom Color Pickers):
+Ratiba ya Mikutano ya Kikundi
+Real-time
+Ref:
+Rekodi Akiba ya Mwanachama
+Rekodi Papo Hapo
+Rekodi Rejesho la Mkopo
+Rekodi Ununuzi wa Hisa
+Rekodi ununuzi wa hisa, akiba za wanachama, na marejesho ya mikopo kwa usahihi wa 100%.
+Rekodi ya Fedha
+Rekodi za Hifadhidata
+Riba & Muda
+Ripoti Kuu ya Mfumo
+RIPOTI RASMI
+Ripoti ya afya ya hifadhidata ya mfumo na rekodi zilizopo.
+Ripoti ya Fedha
+Ripoti ya Wanachama
+Risiti za Kidijitali
+Risk Assessment
+Royal Violet
+Rudia Nenosiri Jipya
+Sababu ya Mkopo / Matumizi
+Sababu ya Mkopo / Matumizi *
+Sajili Mwanachama Mpya
+Salio Lililobaki
+Samawati & Bahari
+Sasisha Nenosiri
+Sign Up
+Simu
+Simu Kuu ya Msaada
+Simu ya Pili / Mbadala
+Sogeza
+SQLite 3
+Staff (Kiongozi)
+Sunset Flame
+Super Admin
+Superuser
+SW
+Swali (Question)
+System Admin
+Taarifa & Msaada
+Taarifa kamili ya hisa zote ulizonunua tangu kujiunga na kikundi.
+Taarifa za Mawasiliano & NIDA
+Taarifa za mawasiliano, NIDA, na hadhi za uanachama
+Tafuta chochote...
+Tanzania Digital Financial Inclusion 🇹🇿
+Tarehe
+Tarehe ya Kujiunga:
+Tarehe ya Kuweka
+Tarehe ya Malipo
+Tarehe ya Marejesho
+Tarehe ya Mchango
+Tarehe ya Ununuzi
+Tarehe:
+Taslimu (Cash)
+Tathmini ya Data Science ya Alama za Mikopo (Credit Score)
+Tazama Data
+Terms of Service
+Thamani Kamili (TZS)
+Thamani ya Hisa
+Thamani ya Hisa (TZS)
+Thamani ya Hisa Zangu
+Tigo Pesa
+TZS 10,000 / Hisa
+TZS 20,000 / Mwezi
+TZS 5,000 / Mwezi
+Uamuzi (Actions)
+Uamuzi wa Katibu
+Uanachama na Kujiunga
+Udhamini
+Udhamini Wangu
+Ufikiaji wa Mikopo
+Uidhinishaji wa Haraka
+Uidhinishaji wa Mikopo & Daftari la Wanachama
+Ujumbe / Maelezo ya Tatizo
+Ukaguzi (Audit)
+Ukuaji wa Mtaji
+Ulinzi wa Akaunti:
+Ulinzi wa Wadhamini
+Umoja & Mtaji wa Jamii
+Unawajibika kwa asilimia ya mkopo endapo mkopaji atashindwa kurejesha.
+Unaweza kuhakiki taarifa zote hapa chini kisha bofya kitufe cha kulia kupakua faili kamili la Excel.
+Unda Akaunti
+Unda Mtumiaji wa Kuingia (Login User)
+Unganisha na M-Pesa & Tigo Pesa
+Ununuzi wa Hisa & Akiba
+Ununuzi wa Hisa (Shares)
+Ununuzi wa Hisa wa Hivi Karibuni
+Uongozi haujaweka kanuni za kikundi bado.
+Urambazaji Mkuu
+Usaidizi wa kiofisi
+Usajili wa Haraka
+Usalama wa Kikundi
+Ushauri wa Mfumo
+Ushirikiano wa M-Pesa & Tigo Pesa
+Usimamizi wa Akaunti za Kuingia (User Accounts)
+Usimamizi wa Fedha
+Usimamizi wa Fedha & Stakabadhi
+Usimamizi wa Hisa
+Usiwe na hofu ya kupoteza haki zako. Mfumo unahakikisha kila mdhamini anathibitishwa kupitia hisa zake bila usumbufu.
+Utawala Bora
+Utawala wa Mfumo
+Uthibitisho Papo Hapo
+Utoaji Mikopo Wenye Wadhamini Halisi
+Uwazi kwa Wote
+Uwezo Wako wa Kukopa (Max Capacity)
+VICOBA & SACCOS 2.0
+Viongozi / Staff
+Vitendo vya CRUD
+Vitendo vya Utawala
+Wadhamini
+Wadhamini & Thamani Zao
+Wadhamini 2 kila mkopo
+Wadhamini 2 Wenye Hisa
+Wadhamini wa Mikopo
+Wadhamini Waliochaguliwa
+Wadhamini wanathibitishwa kidijitali kwa thamani ya hisa zao. Salama kwa kikundi na salama kwa mkopaji mwenyewe.
+Waliosajiliwa kwenye leja
+Wanachama (Members)
+Wanachama Wote
+Wasifu Mfupi (Bio)
+Wasifu, majukumu na taarifa za KYC
+Wastani wa Alama
+Watumiaji wa Mfumo
+Weka Akiba ya Mwanachama
+Weka akiba, nunua hisa, na lipa marejesho ya mikopo yako ukiwa popote nchini Tanzania kupitia huduma za fedha za simu.
+Wekeza Katika Hisa za Kikundi
+WhatsApp ya Kikundi
+Yanahitaji ukaguzi wa Katibu
+Yanasubiri Idhini
+Zambarau & Waridi
+🇬🇧
+🇹🇿
+👑 Mwenyekiti
+👑 Mwenyekiti (Chairperson / Admin) &bull; [Protected]
+👤 Mwanachama
+👤 Mwanachama wa Kawaida (Regular Member)
+💼 Mweka Hazina
+💼 Mweka Hazina (Treasurer)
+📋 Katibu
+📋 Katibu (Secretary)

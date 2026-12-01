@@ -1,0 +1,786 @@
+{% extends 'base.html' %}
+
+{% block title %}Dawati la Mweka Hazina | KobaFlow Treasury{% endblock %}
+{% block page_title %}<i class="fa-solid fa-vault text-success me-2"></i>Dawati la Mweka Hazina (Treasury Portal){% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Header Banner -->
+    <div class="glass-card p-4 mb-4 position-relative overflow-hidden" style="border-left: 4px solid var(--glow-emerald) !important;">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div>
+                    <span class="role-pill role-treasurer mb-2"><i class="fa-solid fa-coins"></i> Usimamizi wa Fedha & Stakabadhi</span>
+                    <h2 class="fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                        Kituo Kikuu cha Mweka Hazina
+                    </h2>
+                    <p class="text-secondary small mb-0">Rekodi ununuzi wa hisa, akiba za wanachama, na marejesho ya mikopo kwa usahihi wa 100%.</p>
+                </div>
+            </div>
+            <!-- Quick Action Buttons Row -->
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn-glow-cyan py-2 px-3 small" data-bs-toggle="modal" data-bs-target="#recordSharesModal">
+                    <i class="fa-solid fa-coins"></i> + Rekodi Hisa
+                </button>
+                <button class="btn-glass py-2 px-3 small text-success" data-bs-toggle="modal" data-bs-target="#recordRepaymentModal">
+                    <i class="fa-solid fa-money-bill-transfer"></i> + Rekodi Rejesho
+                </button>
+                <button class="btn-glass py-2 px-3 small text-warning" data-bs-toggle="modal" data-bs-target="#recordSavingsModal">
+                    <i class="fa-solid fa-piggy-bank"></i> + Rekodi Akiba
+                </button>
+                <button class="btn-glass py-2 px-3 small text-danger" data-bs-toggle="modal" data-bs-target="#recordFineModal">
+                    <i class="fa-solid fa-gavel"></i> + Toza Faini
+                </button>
+                <button class="btn-glass py-2 px-3 small text-info" data-bs-toggle="modal" data-bs-target="#disburseWelfareModal">
+                    <i class="fa-solid fa-hand-holding-heart"></i> + Toa Mfuko wa Jamii
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4 KPI Cards -->
+    <div class="row g-3 mb-4">
+        <!-- 1. Total Liquidity -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-secondary small fw-bold text-uppercase">Jumla ya Mtaji wa Hisa</span>
+                    <div class="rounded-3 p-2" style="background: rgba(56, 189, 248, 0.15); color: var(--glow-cyan);"><i class="fa-solid fa-coins fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-white mb-1" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ total_shares|floatformat:0 }}
+                </div>
+                <div class="text-secondary small">Mtaji mkuu wa wanachama</div>
+            </div>
+        </div>
+
+        <!-- 2. Total Savings -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-secondary small fw-bold text-uppercase">Akiba Zilizopo</span>
+                    <div class="rounded-3 p-2" style="background: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fa-solid fa-piggy-bank fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-success mb-1" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ total_savings|floatformat:0 }}
+                </div>
+                <div class="text-secondary small">Akiba za lazima na hiari</div>
+            </div>
+        </div>
+
+        <!-- 3. Total Repayments -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-secondary small fw-bold text-uppercase">Marejesho Yaliyopokelewa</span>
+                    <div class="rounded-3 p-2" style="background: rgba(99, 102, 241, 0.15); color: var(--glow-indigo);"><i class="fa-solid fa-hand-holding-dollar fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-info mb-1" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ total_repayments|floatformat:0 }}
+                </div>
+                <div class="text-secondary small">Fedha zilizorudi kwenye mzunguko</div>
+            </div>
+        </div>
+
+        <!-- 4. Total Social Fund -->
+        <div class="col-xl-3 col-md-6">
+            <div class="glass-card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="text-secondary small fw-bold text-uppercase">Mfuko wa Jamii (Welfare)</span>
+                    <div class="rounded-3 p-2" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fa-solid fa-shield-heart fs-5"></i></div>
+                </div>
+                <div class="h2 fw-bold text-warning mb-1" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ net_social_fund|floatformat:0 }}
+                </div>
+                <div class="text-secondary small">Kiasi kilichobaki (Misaada: TZS {{ total_welfare_disbursed|floatformat:0 }})</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VICOBA Operations & Share-Out Row -->
+    <div class="row g-3 mb-4">
+        <!-- Fines Summary -->
+        <div class="col-md-4">
+            <div class="glass-card p-3 h-100" style="border-left: 3px solid #ef4444 !important;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary small fw-bold text-uppercase"><i class="fa-solid fa-gavel text-danger me-1"></i> Faini & Adhabu</span>
+                    <span class="badge bg-danger-subtle text-danger border border-danger small">Nidhamu</span>
+                </div>
+                <div class="h4 fw-bold text-white mb-0" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ total_fines_collected|floatformat:0 }}
+                </div>
+                <div class="text-secondary small mt-1">Zilizoiva/Hazijalipwa: <span class="text-warning fw-bold">TZS {{ total_fines_pending|floatformat:0 }}</span></div>
+            </div>
+        </div>
+
+        <!-- Profit Generated -->
+        <div class="col-md-4">
+            <div class="glass-card p-3 h-100" style="border-left: 3px solid var(--glow-emerald) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary small fw-bold text-uppercase"><i class="fa-solid fa-chart-line text-success me-1"></i> Faida ya VICOBA</span>
+                    <span class="badge bg-success-subtle text-success border border-success small">Riba + Faini</span>
+                </div>
+                <div class="h4 fw-bold text-success mb-0" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ cycle_share_out.total_profit|floatformat:0|default:"0" }}
+                </div>
+                <div class="text-secondary small mt-1">Riba ya Mikopo: TZS {{ cycle_share_out.total_interest|floatformat:0|default:"0" }}</div>
+            </div>
+        </div>
+
+        <!-- Dividend Per Share (Kuvunja Kibubu) -->
+        <div class="col-md-4">
+            <div class="glass-card p-3 h-100" style="border-left: 3px solid var(--glow-cyan) !important;">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-secondary small fw-bold text-uppercase"><i class="fa-solid fa-gift text-info me-1"></i> Gawio kwa Kila Hisa</span>
+                    <span class="badge bg-info-subtle text-info border border-info small">Kuvunja Kibubu</span>
+                </div>
+                <div class="h4 fw-bold text-info mb-0" style="font-family: 'Outfit', sans-serif;">
+                    TZS {{ cycle_share_out.dividend_per_share|floatformat:2|default:"0.00" }}
+                </div>
+                <div class="text-secondary small mt-1">Jumla ya Hisa Mzungukoni: {{ cycle_share_out.total_shares_count|default:"0" }} hisa</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Ledger Tabs -->
+    <div class="glass-card p-4">
+        <ul class="nav nav-pills mb-4 gap-2 border-bottom pb-3" style="border-color: rgba(255,255,255,0.08) !important;">
+            <li class="nav-item">
+                <button class="nav-link active rounded-pill px-4 text-white" data-bs-toggle="pill" data-bs-target="#tab-repayments" style="background: linear-gradient(135deg, #38bdf8, #6366f1);">
+                    <i class="fa-solid fa-receipt me-1"></i> Marejesho ya Mikopo
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4 text-secondary btn-glass" data-bs-toggle="pill" data-bs-target="#tab-shares">
+                    <i class="fa-solid fa-coins me-1 text-info"></i> Ununuzi wa Hisa
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4 text-secondary btn-glass" data-bs-toggle="pill" data-bs-target="#tab-savings">
+                    <i class="fa-solid fa-piggy-bank me-1 text-success"></i> Akiba za Wanachama
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4 text-secondary btn-glass" data-bs-toggle="pill" data-bs-target="#tab-fines">
+                    <i class="fa-solid fa-gavel me-1 text-danger"></i> Faini & Adhabu
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4 text-secondary btn-glass" data-bs-toggle="pill" data-bs-target="#tab-welfare">
+                    <i class="fa-solid fa-hand-holding-heart me-1 text-warning"></i> Mfuko wa Jamii
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link rounded-pill px-4 text-secondary btn-glass" data-bs-toggle="pill" data-bs-target="#tab-shareout">
+                    <i class="fa-solid fa-gift me-1 text-info"></i> Kuvunja Kibubu
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <!-- 1. Repayments Table -->
+            <div class="tab-pane fade show active" id="tab-repayments">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th>Mkopo / Mwanachama</th>
+                                <th>Kiasi Kilicholipwa</th>
+                                <th>Njia ya Malipo</th>
+                                <th>Kodi ya Muamala (Reference)</th>
+                                <th>Tarehe ya Malipo</th>
+                                <th class="text-end">Kitendo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent_repayments %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td>
+                                    <div class="fw-bold text-white">{{ r.loan.member.full_name }}</div>
+                                    <div class="text-secondary small">{{ r.loan.loan_code }}</div>
+                                </td>
+                                <td><strong class="text-success fs-6">TZS {{ r.amount_paid|floatformat:0 }}</strong></td>
+                                <td><span class="role-pill role-treasurer">{{ r.get_payment_method_display }}</span></td>
+                                <td><code>{{ r.reference_code|default:"TASLIMU" }}</code></td>
+                                <td class="text-secondary">{{ r.payment_date }}</td>
+                                <td class="text-end">
+                                    <form method="POST" action="{% url 'savings:treasury_portal' %}" 
+                                          data-confirm 
+                                          data-confirm-title="Futa Rejesho?" 
+                                          data-confirm-text="Je, una uhakika unataka kufuta muamala huu wa rejesho wa {{ r.loan.member.full_name }}?" 
+                                          data-confirm-icon="warning" 
+                                          data-confirm-btn="<i class='fa-solid fa-trash-can me-1'></i> Ndio, Futa"
+                                          data-confirm-color="#ef4444" 
+                                          class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_transaction">
+                                        <input type="hidden" name="trans_type" value="repayment">
+                                        <input type="hidden" name="trans_id" value="{{ r.id }}">
+                                        <button type="submit" class="btn btn-glass py-1 px-2.5 small text-danger" title="Futa Rejesho">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-secondary">Hakuna marejesho bado.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2. Shares Table -->
+            <div class="tab-pane fade" id="tab-shares">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th>Mwanachama</th>
+                                <th>Idadi ya Hisa</th>
+                                <th>Jumla (TZS)</th>
+                                <th>Njia & Reference</th>
+                                <th>Tarehe</th>
+                                <th class="text-end">Kitendo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in recent_shares %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td>
+                                    <div class="fw-bold text-white">{{ s.member.full_name }}</div>
+                                    <div class="text-secondary small">{{ s.member.member_number }}</div>
+                                </td>
+                                <td><span class="badge bg-secondary-subtle text-light border px-2 py-1">{{ s.shares_count }} hisa</span></td>
+                                <td><strong class="text-info fs-6">TZS {{ s.total_amount|floatformat:0 }}</strong></td>
+                                <td>{{ s.get_payment_method_display }} &bull; <code>{{ s.reference_code|default:"TASLIMU" }}</code></td>
+                                <td class="text-secondary">{{ s.purchase_date }}</td>
+                                <td class="text-end">
+                                    <form method="POST" action="{% url 'savings:treasury_portal' %}" 
+                                          data-confirm 
+                                          data-confirm-title="Futa Hisa?" 
+                                          data-confirm-text="Je, una uhakika unataka kufuta hisa hizi za {{ s.member.full_name }}?" 
+                                          data-confirm-icon="warning" 
+                                          data-confirm-btn="<i class='fa-solid fa-trash-can me-1'></i> Ndio, Futa"
+                                          data-confirm-color="#ef4444" 
+                                          class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_transaction">
+                                        <input type="hidden" name="trans_type" value="share">
+                                        <input type="hidden" name="trans_id" value="{{ s.id }}">
+                                        <button type="submit" class="btn btn-glass py-1 px-2.5 small text-danger" title="Futa Hisa">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-secondary">Hakuna hisa zilizorekodiwa bado.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. Savings Table -->
+            <div class="tab-pane fade" id="tab-savings">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th>Mwanachama</th>
+                                <th>Kiasi (TZS)</th>
+                                <th>Aina ya Akiba</th>
+                                <th>Njia & Reference</th>
+                                <th>Tarehe</th>
+                                <th class="text-end">Kitendo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for sv in recent_savings %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td>
+                                    <div class="fw-bold text-white">{{ sv.member.full_name }}</div>
+                                    <div class="text-secondary small">{{ sv.member.member_number }}</div>
+                                </td>
+                                <td><strong class="text-success fs-6">TZS {{ sv.amount|floatformat:0 }}</strong></td>
+                                <td><span class="role-pill role-secretary">{{ sv.get_savings_type_display }}</span></td>
+                                <td>{{ sv.get_payment_method_display }} &bull; <code>{{ sv.reference_code|default:"TASLIMU" }}</code></td>
+                                <td class="text-secondary">{{ sv.deposit_date }}</td>
+                                <td class="text-end">
+                                    <form method="POST" action="{% url 'savings:treasury_portal' %}" 
+                                          data-confirm 
+                                          data-confirm-title="Futa Akiba?" 
+                                          data-confirm-text="Je, una uhakika unataka kufuta muamala huu wa akiba wa {{ sv.member.full_name }}?" 
+                                          data-confirm-icon="warning" 
+                                          data-confirm-btn="<i class='fa-solid fa-trash-can me-1'></i> Ndio, Futa"
+                                          data-confirm-color="#ef4444" 
+                                          class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="delete_transaction">
+                                        <input type="hidden" name="trans_type" value="savings">
+                                        <input type="hidden" name="trans_id" value="{{ sv.id }}">
+                                        <button type="submit" class="btn btn-glass py-1 px-2.5 small text-danger" title="Futa Akiba">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-secondary">Hakuna akiba zilizorekodiwa bado.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. Fines & Penalties Table -->
+            <div class="tab-pane fade" id="tab-fines">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th>Mwanachama</th>
+                                <th>Kosa / Sababu ya Faini</th>
+                                <th>Kiasi (TZS)</th>
+                                <th>Hali ya Malipo</th>
+                                <th>Tarehe ya Faini</th>
+                                <th class="text-end">Vitendo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for f in recent_fines %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td>
+                                    <div class="fw-bold text-white">{{ f.member.full_name }}</div>
+                                    <div class="text-secondary small">{{ f.member.member_number }}</div>
+                                </td>
+                                <td>
+                                    <span class="role-pill role-secretary">{{ f.get_category_display }}</span>
+                                    {% if f.notes %}<div class="text-secondary small mt-0.5">{{ f.notes }}</div>{% endif %}
+                                </td>
+                                <td><strong class="text-danger fs-6">TZS {{ f.amount|floatformat:0 }}</strong></td>
+                                <td>
+                                    {% if f.is_paid %}
+                                        <span class="badge bg-success-subtle text-success border border-success px-2 py-1"><i class="fa-solid fa-check-double me-1"></i>Imelipwa ({{ f.paid_date }})</span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning border border-warning px-2 py-1"><i class="fa-solid fa-hourglass-half me-1"></i>Haijalipwa</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-secondary">{{ f.fine_date }}</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1.5 align-items-center">
+                                        {% if not f.is_paid %}
+                                        <form method="POST" action="{% url 'savings:treasury_portal' %}" class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="pay_fine">
+                                            <input type="hidden" name="fine_id" value="{{ f.id }}">
+                                            <input type="hidden" name="payment_method" value="CASH">
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-2.5 py-1 small" title="Thibitisha Kulipa Faini">
+                                                <i class="fa-solid fa-check"></i> Pokea Malipo
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        <form method="POST" action="{% url 'savings:treasury_portal' %}" 
+                                              data-confirm 
+                                              data-confirm-title="Futa Faini?" 
+                                              data-confirm-text="Je, una uhakika unataka kufuta rekodi hii ya faini ya {{ f.member.full_name }}?" 
+                                              data-confirm-icon="warning" 
+                                              data-confirm-btn="<i class='fa-solid fa-trash-can me-1'></i> Futa"
+                                              data-confirm-color="#ef4444" 
+                                              class="d-inline">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="delete_transaction">
+                                            <input type="hidden" name="trans_type" value="fine">
+                                            <input type="hidden" name="trans_id" value="{{ f.id }}">
+                                            <button type="submit" class="btn btn-glass py-1 px-2.5 small text-danger" title="Futa Faini">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-secondary">Hakuna faini zilizorekodiwa bado.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 5. Social Welfare Fund Table -->
+            <div class="tab-pane fade" id="tab-welfare">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover align-middle mb-0" style="background: transparent;">
+                        <thead>
+                            <tr class="text-secondary small text-uppercase" style="border-bottom: 1px solid rgba(255,255,255,0.08);">
+                                <th>Mwanachama Mfaidika</th>
+                                <th>Aina ya Dharura / Tukio</th>
+                                <th>Kiasi cha Msaada (TZS)</th>
+                                <th>Njia ya Malipo & Kumbukumbu</th>
+                                <th>Tarehe ya Malipo</th>
+                                <th class="text-end">Hali</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for w in recent_welfare %}
+                            <tr style="border-bottom: 1px solid rgba(255,255,255,0.04);">
+                                <td>
+                                    <div class="fw-bold text-white">{{ w.member.full_name }}</div>
+                                    <div class="text-secondary small">{{ w.member.member_number }}</div>
+                                </td>
+                                <td>
+                                    <span class="role-pill role-treasurer">{{ w.get_claim_type_display }}</span>
+                                    {% if w.notes %}<div class="text-secondary small mt-0.5">{{ w.notes }}</div>{% endif %}
+                                </td>
+                                <td><strong class="text-warning fs-6">TZS {{ w.amount_approved|default:w.amount_requested|floatformat:0 }}</strong></td>
+                                <td>{{ w.get_payment_method_display }} &bull; <code>{{ w.reference_code|default:"TASLIMU" }}</code></td>
+                                <td class="text-secondary">{{ w.disbursement_date|default:w.claim_date }}</td>
+                                <td class="text-end">
+                                    <span class="badge bg-success-subtle text-success border border-success px-2 py-1"><i class="fa-solid fa-shield-heart me-1"></i>{{ w.get_status_display }}</span>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="6" class="text-center py-4 text-secondary">Hakuna misaada ya Mfuko wa Jamii iliyotolewa bado.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 6. Kuvunja Kibubu (Annual Share-Out) Tab -->
+            <div class="tab-pane fade" id="tab-shareout">
+                <div class="p-3 rounded-4 mb-4" style="background: rgba(56, 189, 248, 0.05); border: 1px dashed rgba(56, 189, 248, 0.25);">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                        <div>
+                            <span class="badge bg-info-subtle text-info border border-info px-2.5 py-1 mb-2">Mfumo Rasmi wa VICOBA</span>
+                            <h4 class="fw-bold text-white mb-1"><i class="fa-solid fa-gift text-info me-2"></i>Kanuni ya Kuvunja Kibubu & Gawio la Mwaka</h4>
+                            <p class="text-secondary small mb-0">Mzunguko: <strong class="text-white">{{ active_cycle.name|default:"Mzunguko wa 1 (2026/2027)" }}</strong> &bull; Tarehe: {{ active_cycle.start_date }} hadi {{ active_cycle.end_date }}</p>
+                        </div>
+                        <div class="text-md-end">
+                            <span class="text-secondary small d-block">Bei ya Kila Hisa:</span>
+                            <strong class="text-white fs-5">TZS {{ active_cycle.share_unit_price|floatformat:0|default:"10000" }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="glass-card p-3 text-center">
+                            <div class="text-secondary small text-uppercase fw-bold mb-1">Idadi ya Hisa Zote</div>
+                            <div class="h3 fw-bold text-info mb-0">{{ cycle_share_out.total_shares_count|default:"0" }}</div>
+                            <div class="text-secondary small mt-1">Mtaji: TZS {{ cycle_share_out.total_shares_capital|floatformat:0|default:"0" }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-card p-3 text-center">
+                            <div class="text-secondary small text-uppercase fw-bold mb-1">Riba ya Mikopo</div>
+                            <div class="h3 fw-bold text-success mb-0">TZS {{ cycle_share_out.total_interest|floatformat:0|default:"0" }}</div>
+                            <div class="text-secondary small mt-1">Mapato ya mikopo iliyotolewa</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-card p-3 text-center">
+                            <div class="text-secondary small text-uppercase fw-bold mb-1">Faini Zilizokusanywa</div>
+                            <div class="h3 fw-bold text-danger mb-0">TZS {{ cycle_share_out.total_fines|floatformat:0|default:"0" }}</div>
+                            <div class="text-secondary small mt-1">Zilizolipwa na wanachama</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-card p-3 text-center" style="background: rgba(16, 185, 129, 0.08); border-color: rgba(16, 185, 129, 0.3);">
+                            <div class="text-success small text-uppercase fw-bold mb-1">Gawio / Hisa Moja</div>
+                            <div class="h3 fw-bold text-white mb-0">TZS {{ cycle_share_out.dividend_per_share|floatformat:2|default:"0.00" }}</div>
+                            <div class="text-secondary small mt-1">Gawio la ziada kwa kila hisa</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-4" style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06);">
+                    <h6 class="fw-bold text-white mb-2"><i class="fa-solid fa-calculator text-warning me-2"></i>Kanuni ya Ugawaji (Share-Out Formula):</h6>
+                    <p class="text-secondary small mb-2">
+                        Kila mwanachama anapokea: 
+                        <code class="text-info">[Mtaji wa Hisa Zake] + ([Idadi ya Hisa Zake] &times; [Gawio kwa Kila Hisa])</code>.
+                    </p>
+                    <p class="text-secondary small mb-0">
+                        Mfuko wa Jamii (Welfare Fund) unabaki kama akiba ya kikundi au unafunguliwa kwenye mzunguko mpya kulingana na katiba ya kikundi.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+
+<!-- 1. Record Shares Modal -->
+<div class="modal fade" id="recordSharesModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-2 text-white border-secondary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-coins text-info me-2"></i>Rekodi Ununuzi wa Hisa</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'savings:treasury_portal' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="record_shares">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Mwanachama</label>
+                        <select name="member_id" class="glass-input" required>
+                            {% for m in members %}
+                                <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Idadi ya Hisa</label>
+                            <input type="number" name="shares_count" class="glass-input" value="1" min="1" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Bei ya Kila Hisa (TZS)</label>
+                            <input type="number" name="unit_price" class="glass-input" value="10000" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Njia ya Malipo</label>
+                        <select name="payment_method" class="glass-input">
+                            <option value="MPESA">M-Pesa</option>
+                            <option value="TIGO_PESA">Tigo Pesa</option>
+                            <option value="AIRTEL">Airtel Money</option>
+                            <option value="CASH">Taslimu (Cash)</option>
+                            <option value="BANK">Benki (CRDB/NMB)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Namba ya Muamala / Reference</label>
+                        <input type="text" name="reference_code" class="glass-input" placeholder="mfano: QKJ99281JS">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Funga</button>
+                    <button type="submit" class="btn-glow-cyan">Hifadhi Hisa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 2. Record Repayment Modal -->
+<div class="modal fade" id="recordRepaymentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-2 text-white border-secondary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-receipt text-success me-2"></i>Rekodi Rejesho la Mkopo</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'savings:treasury_portal' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="record_repayment">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Chagua Mkopo Unaorejeshwa</label>
+                        <select name="loan_id" class="glass-input" required>
+                            {% for l in active_loans %}
+                                <option value="{{ l.id }}">{{ l.loan_code }} &bull; {{ l.member.full_name }} (Baki: TZS {{ l.remaining_balance|floatformat:0 }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Kiasi Kinachorejeshwa (TZS)</label>
+                        <input type="number" name="amount" class="glass-input" placeholder="mfano: 200000" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Njia ya Malipo</label>
+                        <select name="payment_method" class="glass-input">
+                            <option value="MPESA">M-Pesa</option>
+                            <option value="TIGO_PESA">Tigo Pesa</option>
+                            <option value="AIRTEL">Airtel Money</option>
+                            <option value="CASH">Taslimu (Cash)</option>
+                            <option value="BANK">Benki (CRDB/NMB)</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Kodi ya Muamala</label>
+                        <input type="text" name="reference_code" class="glass-input" placeholder="mfano: QK9182377">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Funga</button>
+                    <button type="submit" class="btn-glow-cyan">Hifadhi Rejesho</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 3. Record Savings Modal -->
+<div class="modal fade" id="recordSavingsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-2 text-white border-secondary">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-piggy-bank text-warning me-2"></i>Rekodi Akiba ya Mwanachama</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'savings:treasury_portal' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="record_savings">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Mwanachama</label>
+                        <select name="member_id" class="glass-input" required>
+                            {% for m in members %}
+                                <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Kiasi cha Akiba (TZS)</label>
+                        <input type="number" name="amount" class="glass-input" placeholder="mfano: 50000" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Aina ya Akiba</label>
+                        <select name="savings_type" class="glass-input">
+                            <option value="MANDATORY">Akiba ya Lazima</option>
+                            <option value="VOLUNTARY">Akiba ya Hiari</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Njia ya Malipo</label>
+                        <select name="payment_method" class="glass-input">
+                            <option value="MPESA">M-Pesa</option>
+                            <option value="TIGO_PESA">Tigo Pesa</option>
+                            <option value="AIRTEL">Airtel Money</option>
+                            <option value="CASH">Taslimu (Cash)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Funga</button>
+                    <button type="submit" class="btn-glow-cyan">Hifadhi Akiba</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Record Fine Modal -->
+<div class="modal fade" id="recordFineModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-2 text-white border-danger">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-gavel text-danger me-2"></i>Toza Faini / Adhabu ya Mwanachama</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'savings:treasury_portal' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="record_fine">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Mwanachama Anayetozwa Faini</label>
+                        <select name="member_id" class="glass-input" required>
+                            {% for m in members %}
+                                <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Sababu / Kosa</label>
+                            <select name="category" class="glass-input" required>
+                                <option value="LATE_MEETING">Kuchelewa Kikao (Late)</option>
+                                <option value="ABSENCE">Kutohudhuria Kikao (Absent)</option>
+                                <option value="LATE_REPAYMENT">Kuchelewa Marejesho (Late Loan)</option>
+                                <option value="UNIFORM_DRESS">Kutovaa Sare / Kadi (Uniform)</option>
+                                <option value="DISTURBANCE">Kuvuruga Kikao / Simu (Disturbance)</option>
+                                <option value="OTHER">Nyingineyo (Other)</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Kiasi cha Faini (TZS)</label>
+                            <input type="number" name="amount" class="glass-input" value="2000" min="500" step="500" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Maelezo ya Ziada (Hiari)</label>
+                        <input type="text" name="notes" class="glass-input" placeholder="mfano: Simu iliita mara 2 kikaoni">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Funga</button>
+                    <button type="submit" class="btn btn-danger rounded-pill px-4">Toza Faini</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 5. Disburse Welfare Claim Modal -->
+<div class="modal fade" id="disburseWelfareModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-card p-2 text-white border-warning">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-solid fa-hand-holding-heart text-warning me-2"></i>Kutoa Msaada wa Mfuko wa Jamii</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{% url 'savings:treasury_portal' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="disburse_welfare">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Mwanachama Mfaidika</label>
+                        <select name="member_id" class="glass-input" required>
+                            {% for m in members %}
+                                <option value="{{ m.id }}">{{ m.member_number }} - {{ m.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Aina ya Dharura</label>
+                            <select name="claim_type" class="glass-input" required>
+                                <option value="BEREAVEMENT">Msiba / Rambirambi</option>
+                                <option value="SICKNESS">Ugonjwa / Matibabu</option>
+                                <option value="CHILDBIRTH">Uzazi / Kujifungua</option>
+                                <option value="DISASTER">Maafa / Ajali</option>
+                                <option value="OTHER">Nyingineyo</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-secondary small">Kiasi cha Msaada (TZS)</label>
+                            <input type="number" name="amount" class="glass-input" value="50000" min="1000" step="1000" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-secondary small">Maelezo ya Msaada / Kumbukumbu</label>
+                        <input type="text" name="notes" class="glass-input" placeholder="mfano: Rambirambi ya kufiwa na mzazi" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn-glass" data-bs-dismiss="modal">Funga</button>
+                    <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill px-4">Idhinisha & Toa Msaada</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const hash = window.location.hash;
+        if (hash) {
+            const triggerEl = document.querySelector(`button[data-bs-target="${hash}"]`);
+            if (triggerEl) {
+                const tab = new bootstrap.Tab(triggerEl);
+                tab.show();
+                triggerEl.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+    });
+</script>
+{% endblock %}

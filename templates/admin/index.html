@@ -1,0 +1,334 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}Utawala wa Hifadhidata (Django Console) | KobaFlow{% endblock %}
+
+{% block body_back_button %}
+<button type="button" onclick="if(window.history.length > 1){ window.history.back(); } else { window.location.href='/'; }" class="btn-back-pill" title="Rudi Nyuma" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-arrow-left"></i>
+</button>
+{% endblock %}
+
+{% block content_title %}
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+        <h2 class="fw-bold text-white mb-0" style="font-family: 'Outfit', sans-serif; font-size: 24px;">
+            <i class="fa-solid fa-database text-warning me-2"></i>Utawala wa Hifadhidata (Django Console)
+        </h2>
+        <span class="badge rounded-pill" style="background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-size: 11px; padding: 4px 10px;">
+            <i class="fa-solid fa-shield-halved me-1"></i> Superuser Engine
+        </span>
+        <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle" style="font-size: 11px; padding: 4px 10px;">
+            <i class="fa-solid fa-circle-check me-1"></i> Live Database
+        </span>
+    </div>
+{% endblock %}
+
+{% block content_subtitle %}
+    <p class="text-secondary small mb-0 mt-1">
+        Usimamizi wa Chini wa Majedwali ya Hifadhidata, Ruhusa, na Miundo ya Mfumo (Core Schema, Permissions & Records)
+    </p>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+    <!-- ==================== EXECUTIVE CONSOLE ROLE & MISSION BANNER ==================== -->
+    <div class="glass-card p-4 mb-4" style="border: 1px solid rgba(56, 189, 248, 0.22); background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.65) 100%);">
+        <div class="d-flex align-items-start gap-3">
+            <div class="rounded-4 p-3 text-info d-none d-sm-flex align-items-center justify-content-center" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); width: 54px; height: 54px; flex-shrink: 0;">
+                <i class="fa-solid fa-server fs-3"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                    <h5 class="text-white fw-bold mb-0" style="font-family: 'Outfit', sans-serif; font-size: 17px;">
+                        💡 Kazi na Majukumu ya Console ya Hifadhidata Ndani ya KobaFlow
+                    </h5>
+                    <span class="badge bg-primary text-white px-2.5 py-1" style="font-size: 11px; border-radius: 8px;">
+                        <i class="fa-solid fa-lock me-1"></i> Kiwango cha Msimamizi Mkuu Pekee
+                    </span>
+                </div>
+                <p class="text-secondary mb-3" style="font-size: 13.5px; line-height: 1.6;">
+                    Huu ni <strong>Chumba cha Mitambo ya Chini (System Engine Room)</strong> cha KobaFlow. Tofauti na kurasa za kawaida zinazofuata michakato maalum ya kiutendaji (Business Workflows), console hii inampa <em>Msimamizi Mkuu (Superuser)</em> uwezo kamili wa kusimamia majedwali ya data ghafi (Raw ORM Tables), kurekebisha rekodi moja kwa moja, na kugawa haki za kiusalama.
+                </p>
+                
+                <!-- 4 Core Pillars Grid -->
+                <div class="row g-2.5">
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                            <div class="d-flex align-items-center gap-2 mb-1.5 text-info fw-bold" style="font-size: 13px;">
+                                <i class="fa-solid fa-table-cells"></i> 1. Usimamizi wa Data
+                            </div>
+                            <div class="text-secondary" style="font-size: 12px; line-height: 1.45;">
+                                Kutazama, kuongeza, kubadilisha au kufuta rekodi za kila jedwali la mfumo (Wanachama, Mikopo, Akiba, Hisa).
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                            <div class="d-flex align-items-center gap-2 mb-1.5 text-warning fw-bold" style="font-size: 13px;">
+                                <i class="fa-solid fa-user-lock"></i> 2. Ulinzi na Ruhusa
+                            </div>
+                            <div class="text-secondary" style="font-size: 12px; line-height: 1.45;">
+                                Kupanga makundi ya kiusalama (Groups), kugawa haki za ufikiaji (RBAC), na kusimamia hadhi za watumishi (Staff/Superusers).
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                            <div class="d-flex align-items-center gap-2 mb-1.5 text-success fw-bold" style="font-size: 13px;">
+                                <i class="fa-solid fa-clock-rotate-left"></i> 3. Ukaguzi (Audit Log)
+                            </div>
+                            <div class="text-secondary" style="font-size: 12px; line-height: 1.45;">
+                                Kufuatilia na kuhifadhi kumbukumbu kamili ya kila mabadiliko, ufutaji, na uongezaji data unaofanywa na mtumiaji yeyote.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="p-3 rounded-3 h-100" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                            <div class="d-flex align-items-center gap-2 mb-1.5 text-danger fw-bold" style="font-size: 13px;">
+                                <i class="fa-solid fa-wrench"></i> 4. Utatuzi wa Dharura
+                            </div>
+                            <div class="text-secondary" style="font-size: 12px; line-height: 1.45;">
+                                Kurekebisha hitilafu za miamala au akaunti zilizokwama, na kuweka sawa mahesabu ya hifadhidata wakati wa dharura.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SYSTEM METRICS & HEALTH SUMMARY ==================== -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 p-2.5 text-primary" style="background: rgba(99, 102, 241, 0.15); flex-shrink: 0;">
+                    <i class="fa-solid fa-cubes fs-4"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="text-secondary" style="font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Moduli za Mfumo</div>
+                    <div class="text-white fw-bold fs-5 text-truncate">{{ app_list|length }} Modules</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 p-2.5 text-success" style="background: rgba(16, 185, 129, 0.15); flex-shrink: 0;">
+                    <i class="fa-solid fa-database fs-4"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="text-secondary" style="font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Database Engine</div>
+                    <div class="text-white fw-bold fs-5 text-truncate">SQLite 3 <span class="badge bg-success ms-1" style="font-size: 9px; vertical-align: middle;">ACTIVE</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 p-2.5 text-warning" style="background: rgba(245, 158, 11, 0.15); flex-shrink: 0;">
+                    <i class="fa-solid fa-shield-halved fs-4"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="text-secondary" style="font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Ngazi ya Ulinzi</div>
+                    <div class="text-white fw-bold fs-5 text-truncate">Superuser</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="glass-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 p-2.5 text-info" style="background: rgba(56, 189, 248, 0.15); flex-shrink: 0;">
+                    <i class="fa-solid fa-clock-rotate-left fs-4"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <div class="text-secondary" style="font-size: 11px; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px;">Ukaguzi (Audit)</div>
+                    <div class="text-white fw-bold fs-5 text-truncate">Real-time</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== RESHAPED MODERN APP MODULES & RECENT ACTIONS ==================== -->
+    <div class="row g-4 mb-4">
+        <!-- Main Modules Column -->
+        <div class="{% if log_entries %}col-12 col-xl-8{% else %}col-12{% endif %}">
+            {% if app_list %}
+                <div class="d-flex flex-column gap-4">
+                    {% for app in app_list %}
+                        <div class="glass-card p-4">
+                            <!-- Module Header -->
+                            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-secondary border-opacity-25 flex-wrap gap-2">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-3 p-2.5 text-info" style="background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.25);">
+                                        {% if app.app_label == 'auth' %}
+                                            <i class="fa-solid fa-user-shield fs-4"></i>
+                                        {% elif app.app_label == 'members' %}
+                                            <i class="fa-solid fa-address-book fs-4"></i>
+                                        {% elif app.app_label == 'loans' %}
+                                            <i class="fa-solid fa-hand-holding-dollar fs-4"></i>
+                                        {% elif app.app_label == 'savings' %}
+                                            <i class="fa-solid fa-vault fs-4"></i>
+                                        {% elif app.app_label == 'analytics' %}
+                                            <i class="fa-solid fa-chart-line fs-4"></i>
+                                        {% else %}
+                                            <i class="fa-solid fa-folder-open fs-4"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <h4 class="text-white fw-bold mb-0" style="font-family: 'Outfit', sans-serif; font-size: 18px;">
+                                            {% if app.app_label == 'auth' %}
+                                                Usimamizi wa Watumiaji na Ruhusa (Authentication & Authorization)
+                                            {% elif app.app_label == 'members' %}
+                                                Wanachama na Wasifu (Members & Profiles)
+                                            {% elif app.app_label == 'loans' %}
+                                                Mikopo na Marejesho (Loans & Repayments)
+                                            {% elif app.app_label == 'savings' %}
+                                                Akiba, Hisa na Hazina (Savings, Shares & Treasury)
+                                            {% elif app.app_label == 'analytics' %}
+                                                Takwimu na Kumbukumbu za Ukaguzi (Analytics & Audits)
+                                            {% else %}
+                                                {{ app.name }}
+                                            {% endif %}
+                                        </h4>
+                                        <div class="text-secondary small mt-0.5">
+                                            {% if app.app_label == 'auth' %}
+                                                Udhibiti wa akaunti za kuingia mfumo, makundi ya watumiaji na haki za kiutawala.
+                                            {% elif app.app_label == 'members' %}
+                                                Daftari kuu la wanachama, taarifa zao za utambulisho, na picha za wasifu.
+                                            {% elif app.app_label == 'loans' %}
+                                                Maombi ya mikopo, mikopo iliyoidhinishwa, wadhamini, na rekodi za malipo.
+                                            {% elif app.app_label == 'savings' %}
+                                                Miamala ya hisa, michango ya kila mwezi, na fedha zilizopo hazina.
+                                            {% elif app.app_label == 'analytics' %}
+                                                Kumbukumbu za utendaji wa mfumo na tathmini ya mwenendo wa kifedha.
+                                            {% else %}
+                                                Majedwali na rekodi za modul ya {{ app.name }}.
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="badge rounded-pill bg-dark border border-secondary text-secondary px-3 py-1.5" style="font-size: 11px;">
+                                    {{ app.models|length }} Majedwali (Tables)
+                                </span>
+                            </div>
+
+                            <!-- Models Grid -->
+                            <div class="row g-3">
+                                {% for model in app.models %}
+                                    <div class="col-12 col-md-6">
+                                        <div class="p-3 rounded-3 h-100 d-flex flex-column justify-content-between" style="background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255, 255, 255, 0.06); transition: all 0.25s;">
+                                            <div class="mb-3">
+                                                <div class="d-flex align-items-center justify-content-between mb-1.5">
+                                                    <div class="d-flex align-items-center gap-2">
+                                                        <i class="fa-solid fa-table-list text-info small"></i>
+                                                        <a href="{{ model.admin_url }}" class="text-white fw-bold text-decoration-none" style="font-size: 14.5px;">
+                                                            {{ model.name }}
+                                                        </a>
+                                                    </div>
+                                                    <span class="badge bg-dark border border-secondary text-secondary" style="font-size: 10px;">
+                                                        {{ model.object_name }}
+                                                    </span>
+                                                </div>
+                                                <div class="text-secondary" style="font-size: 12px; line-height: 1.45;">
+                                                    {% if model.object_name == 'User' %}
+                                                        Akaunti za watumiaji wa mfumo, viwango vya ufikiaji, na nywila.
+                                                    {% elif model.object_name == 'Group' %}
+                                                        Makundi ya kiusalama na seti za ruhusa za majukumu mbalimbali.
+                                                    {% elif model.object_name == 'Member' %}
+                                                        Wasifu wa wanachama, nambari za uanachama, simu na vitambulisho.
+                                                    {% elif model.object_name == 'LoanApplication' %}
+                                                        Fomu za maombi ya mkopo zinazosubiri tathmini na kupitishwa.
+                                                    {% elif model.object_name == 'Loan' %}
+                                                        Mikataba rasmi ya mikopo iliyotolewa, riba, na ratiba ya marejesho.
+                                                    {% elif model.object_name == 'LoanRepayment' %}
+                                                        Rekodi za malipo ya marejesho yaliyofanywa na wakopaji.
+                                                    {% elif model.object_name == 'Guarantor' %}
+                                                        Wadhamini waliomdhamini mwanachama wakati wa maombi ya mkopo.
+                                                    {% elif model.object_name == 'SavingsAccount' %}
+                                                        Hesabu na salio la akiba za lazima na hiari za wanachama wote.
+                                                    {% elif model.object_name == 'SharePurchase' %}
+                                                        Ununuzi wa hisa za kikundi, thamani ya hisa, na gawio.
+                                                    {% elif model.object_name == 'TreasuryTransaction' %}
+                                                        Miamala ya mapato, matumizi, na masurufu ya hazina ya kikundi.
+                                                    {% elif model.object_name == 'AuditLog' %}
+                                                        Kumbukumbu za matendo yote yaliyofanywa na watumiaji kwenye mfumo.
+                                                    {% else %}
+                                                        Jedwali la data na kumbukumbu za {{ model.name }}.
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+
+                                            <!-- Action Buttons -->
+                                            <div class="d-flex align-items-center gap-2 pt-2 border-top border-secondary border-opacity-25">
+                                                {% if model.admin_url %}
+                                                    <a href="{{ model.admin_url }}" class="btn btn-sm btn-glass flex-grow-1 d-inline-flex align-items-center justify-content-center gap-1.5 py-1.5" style="font-size: 12px; font-weight: 600;">
+                                                        <i class="fa-solid fa-list-check text-info"></i>
+                                                        <span>Tazama Data</span>
+                                                    </a>
+                                                {% endif %}
+                                                {% if model.add_url and model.perms.add %}
+                                                    <a href="{{ model.add_url }}" class="btn btn-sm btn-glass text-success d-inline-flex align-items-center justify-content-center gap-1 py-1.5 px-3" style="font-size: 12px; font-weight: 700; border-color: rgba(16, 185, 129, 0.3);" title="Ongeza rekodi mpya ya {{ model.name }}">
+                                                        <i class="fa-solid fa-plus"></i>
+                                                        <span>Ongeza</span>
+                                                    </a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="glass-card p-5 text-center">
+                    <i class="fa-solid fa-folder-open text-secondary fs-1 mb-3"></i>
+                    <h5 class="text-white">Hakuna Majedwali Yaliyopatikana</h5>
+                    <p class="text-secondary small mb-0">Huna idhini ya kutazama majedwali ya hifadhidata kwa akaunti hii.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Side: Recent Actions / Audit Log Timeline -->
+        {% if log_entries %}
+            <div class="col-12 col-xl-4">
+                <div class="glass-card p-4 sticky-top" style="top: 90px;">
+                    <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-secondary border-opacity-25">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-warning fs-5"></i>
+                            <h5 class="text-white fw-bold mb-0" style="font-family: 'Outfit', sans-serif; font-size: 17px;">
+                                Vitendo vya Hivi Karibuni
+                            </h5>
+                        </div>
+                        <span class="badge bg-dark border border-secondary text-secondary" style="font-size: 10px;">
+                            Audit Trail
+                        </span>
+                    </div>
+                    <p class="text-secondary small mb-3">
+                        Mabadiliko ya mwisho yaliyofanywa na wasimamizi kwenye data:
+                    </p>
+
+                    <div class="d-flex flex-column gap-2.5">
+                        {% for entry in log_entries|slice:":10" %}
+                            <div class="p-2.5 rounded-3" style="background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(255, 255, 255, 0.06);">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <span class="badge {% if entry.is_addition %}bg-success text-white{% elif entry.is_change %}bg-info text-dark{% elif entry.is_deletion %}bg-danger text-white{% else %}bg-secondary text-white{% endif %}" style="font-size: 10px; font-weight: 700;">
+                                        {% if entry.is_addition %}+ Imeongezwa{% elif entry.is_change %}✎ Imebadilishwa{% elif entry.is_deletion %}✕ Imefutwa{% else %}Kitendo{% endif %}
+                                    </span>
+                                    <span class="text-secondary" style="font-size: 10.5px;">
+                                        {{ entry.action_time|timesince }} iliyopita
+                                    </span>
+                                </div>
+                                <div class="text-white fw-bold text-truncate" style="font-size: 13px;" title="{{ entry.object_repr }}">
+                                    {{ entry.object_repr }}
+                                </div>
+                                <div class="d-flex align-items-center justify-content-between text-secondary mt-1.5" style="font-size: 11px;">
+                                    <span><i class="fa-solid fa-cube me-1 text-info"></i>{{ entry.content_type.name|title }}</span>
+                                    <span><i class="fa-solid fa-user me-1 text-warning"></i>{{ entry.user.username }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
